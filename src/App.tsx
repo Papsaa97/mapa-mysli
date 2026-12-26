@@ -132,12 +132,13 @@ export function App() {
         completedAt: new Date(),
         exploration: result,
       });
-      addReport(refined);
+      const label = history.find((record) => record.id === reportId)?.label;
+      addReport(refined, label);
       setActiveReport(refined);
       setView('report');
       scrollToTop();
     },
-    [activeReport, addReport, openSavedReport],
+    [activeReport, addReport, history, openSavedReport],
   );
 
   const exploration = useExploration(handleExplorationComplete);

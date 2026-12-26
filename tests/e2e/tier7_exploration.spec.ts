@@ -1,5 +1,11 @@
 import type { Page } from '@playwright/test';
-import { expect, test, assertNoHorizontalOverflow } from './helpers';
+import {
+  assertNoHorizontalOverflow,
+  buildSyntheticSavedRecord,
+  expect,
+  importJsonToHistory,
+  test,
+} from './helpers';
 
 const QUIZ_PATTERN = [4, 2, 4, 3, 5, 2, 2, 4];
 
@@ -61,6 +67,34 @@ test.describe('Velký průzkum', () => {
     await page.getByRole('button', { name: /^Otevřít výsledek/ }).click();
     await expect(page.getByTestId('portrait-stress')).toBeVisible();
     runtimeMonitor.assertClean('tier7:full');
+  });
+
+  test('pojmenovaný výsledek si po druhé části nechá jméno a vzor má popis', async ({ page }) => {
+    await page.goto('/');
+    const record = buildSyntheticSavedRecord({
+      id: 'pojmenovany',
+      mode: 'quick',
+      completedAtIso: '2026-12-20T12:00:00.000Z',
+      label: 'Před dovolenou',
+      axisTargets: {
+        honesty: 100, emotionality: 0, extraversion: 100, agreeableness: 50,
+        conscientiousness: 100, openness: 100, cognitiveStyle: 0, riskAppetite: 100,
+      },
+    });
+    await importJsonToHistory(page, record, 'pojmenovany.json');
+    await page.getByRole('button', { name: /^Otevřít výsledek/ }).click();
+    await page.getByTestId('exploration-start').click();
+    await answerExploration(page, 1, 20);
+    await expect(page.getByTestId('exploration-sample')).toHaveAttribute(
+      'aria-label',
+      'Vzor: Velký čtverec z malých čtverců',
+    );
+    await answerExploration(page, 21, 94);
+    await page.getByTestId('exploration-next').click();
+    await expect(page.getByTestId('portrait-stress')).toBeVisible();
+    await page.getByTestId('brand-home-button').click();
+    await expect(page.getByTestId('history-item')).toHaveCount(1);
+    await expect(page.getByTestId('history-item')).toContainText('Před dovolenou');
   });
 
   test('hotový kratší test nabídne druhou část a jde ovládat klávesnicí', async ({ page }) => {

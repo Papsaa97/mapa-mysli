@@ -1,5 +1,10 @@
 import type { ReactNode } from 'react';
-import type { PictureItem, SceneId, ShapeId } from '../../data/exploration';
+import {
+  describeCompound,
+  type PictureItem,
+  type SceneId,
+  type ShapeId,
+} from '../../data/exploration';
 import { createRandom } from '../../engine/random';
 
 function outline(shape: ShapeId, center: number, radius: number): [number, number][] {
@@ -365,7 +370,11 @@ export function PictureSample({ item }: { item: PictureItem }) {
     return null;
   }
   return (
-    <div className="mx-auto h-32 w-32 text-[var(--ink-primary)] sm:h-40 sm:w-40">
+    <div
+      role="img"
+      aria-label={`Vzor: ${describeCompound(item.content.whole, item.content.part)}`}
+      data-testid="exploration-sample"
+      className="mx-auto h-32 w-32 text-[var(--ink-primary)] sm:h-40 sm:w-40">
       <CompoundFigure whole={item.content.whole} part={item.content.part} />
     </div>
   );
