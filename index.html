@@ -2,42 +2,29 @@
 <html lang="cs">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#FAF8F5" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#121417" media="(prefers-color-scheme: dark)" />
-    <title>Mapa Mysli – Hloubkový profil osobnosti a způsobu myšlení</title>
-    <meta
-      name="description"
-      content="Soukromý český test osobnosti a způsobu myšlení na 8 bipolárních osách inspirovaných modelem HEXACO s osobním archetypem, detektorem vnitřních kontrastů, audio reportem a tiskem do PDF. Vše běží 100 % lokálně ve vašem prohlížeči."
-    />
-    <link
-      rel="icon"
-      type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231C1917'/%3E%3Cpolygon points='16,5 25,11 25,21 16,27 7,21 7,11' fill='none' stroke='%23D97706' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='3.5' fill='%23FAF8F5'/%3E%3C/svg%3E"
-    />
-    <script>
-      (function () {
-        var stored = null;
-        try {
-          stored = window.localStorage.getItem('mapa-mysli:v1:theme');
-        } catch (_error) {
-          stored = null;
-        }
-        var prefersDark = false;
-        try {
-          var media =
-            typeof window.matchMedia === 'function'
-              ? window.matchMedia('(prefers-color-scheme: dark)')
-              : null;
-          prefersDark = Boolean(media && media.matches);
-        } catch (_error) {
-          prefersDark = false;
-        }
-        var isDark = stored === 'dark' || (stored !== 'light' && prefersDark);
-        document.documentElement.classList.toggle('dark', isDark);
-      })();
-    </script>
+    <meta name="theme-color" content="#EFF4E8" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#111A15" media="(prefers-color-scheme: dark)" />
+    <title>Mapa Mysli: test osobnosti, který nakreslí vaši krajinu</title>
+    <meta name="description" content="Osobnostní test, ze kterého vznikne krajina s vašimi vrcholy a jezery a k ní osobní portrét. Zdarma, bez registrace a odpovědi zůstávají u vás." />
+    <link rel="canonical" href="https://mapa-mysli-indol.vercel.app/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="cs_CZ" />
+    <meta property="og:site_name" content="Mapa Mysli" />
+    <meta property="og:url" content="https://mapa-mysli-indol.vercel.app/" />
+    <meta property="og:title" content="Nakreslete si mapu své mysli" />
+    <meta property="og:description" content="Osobnostní test, ze kterého vznikne krajina s vašimi vrcholy a jezery a k ní osobní portrét. Zdarma, bez registrace a odpovědi zůstávají u vás." />
+    <meta property="og:image" content="https://mapa-mysli-indol.vercel.app/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Turistická mapa s vrcholy pojmenovanými podle povahových rysů" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="apple-mobile-web-app-title" content="Mapa Mysli" />
+    <script src="/theme.js"></script>
   </head>
   <body>
     <div id="root"></div>

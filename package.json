@@ -13,8 +13,8 @@
     "verify": "npm run typecheck && npm test && npm run build && npm run test:e2e"
   },
   "dependencies": {
-    "@fontsource/dm-serif-display": "^6.0.0",
-    "@fontsource/lato": "^6.0.0",
+    "@fontsource/barlow": "^6.0.0",
+    "@fontsource/barlow-condensed": "^6.0.0",
     "lucide-react": "^1.96.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

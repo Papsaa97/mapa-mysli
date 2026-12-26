@@ -47,11 +47,11 @@ export function QuizView({
     <section
       data-testid="quiz-view"
       aria-label="Dotazník Mapa Mysli"
-      className="mx-auto w-full max-w-2xl px-4 py-8 sm:px-6 sm:py-12"
+      className="mx-auto w-full max-w-2xl px-4 py-5 sm:px-6 sm:py-12"
     >
       <div className="mb-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="inline-flex items-center rounded-full bg-[var(--accent-soft)] px-3 py-1 text-xs font-bold text-[var(--accent-primary)]">
+          <span className="inline-flex items-center rounded-lg bg-[var(--accent-soft)] px-3 py-1 text-xs font-bold text-[var(--accent-primary)]">
             {modeLabel}
           </span>
           <span className="text-xs text-[var(--ink-secondary)]">
@@ -69,12 +69,12 @@ export function QuizView({
 
       <article
         key={question.id}
-        className={`${transitionClass} rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-8`}
+        className={`${transitionClass} `}
       >
         <h1
           id="quiz-question-heading"
           data-testid="quiz-question-text"
-          className="font-display text-2xl leading-snug text-[var(--ink-primary)] sm:text-[1.75rem] break-words"
+          className="flex min-h-[3lh] items-end font-display text-[1.75rem] leading-[1.12] text-[var(--ink-primary)] break-words sm:text-[2.2rem]"
         >
           {question.text}
         </h1>
@@ -97,7 +97,7 @@ export function QuizView({
                 className={`group flex min-h-12 w-full items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
                   isSelected
                     ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--ink-primary)]'
-                    : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)]/70 text-[var(--ink-primary)] hover:border-[var(--accent-primary)]/70 hover:bg-[var(--bg-subtle)]/70'
+                    : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--ink-primary)] hover:border-[var(--accent-primary)]/70 hover:bg-[var(--bg-subtle)]/70'
                 }`}
               >
                 <span className="flex min-w-0 flex-1 items-center gap-3">
@@ -163,7 +163,7 @@ export function QuizView({
           <span>Odejít a pokračovat později</span>
         </button>
 
-        <p className="inline-flex items-center gap-1.5 text-xs text-[var(--ink-secondary)]">
+        <p className="hidden items-center gap-1.5 text-sm text-[var(--ink-secondary)] md:inline-flex">
           <Keyboard className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span>Klávesy 1–5 pro odpověď · Backspace nebo ← pro návrat</span>
         </p>

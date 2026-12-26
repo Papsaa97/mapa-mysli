@@ -121,7 +121,7 @@ function bandBadgeClass(band: BandLevel): string {
     return 'bg-[var(--accent-soft)] text-[var(--accent-primary)]';
   }
   if (band === 'low') {
-    return 'bg-[var(--accent-warm-soft)] text-[var(--accent-warm)]';
+    return 'bg-[var(--band-low-soft)] text-[var(--band-low)]';
   }
   return 'border border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--ink-primary)]';
 }
@@ -508,7 +508,7 @@ export function RadarChart({
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="min-w-0">
-            <p className="text-xs font-bold tracking-wider text-[var(--ink-secondary)] uppercase">
+            <p className="text-xs font-bold text-[var(--ink-secondary)]">
               Vybraná osa
             </p>
             <p className="font-display text-lg text-[var(--ink-primary)] break-words">
@@ -517,11 +517,11 @@ export function RadarChart({
           </div>
           <div className="flex shrink-0 items-center gap-2">
             <span
-              className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${bandBadgeClass(activeBand)}`}
+              className={`rounded-lg px-2.5 py-0.5 text-xs font-bold ${bandBadgeClass(activeBand)}`}
             >
               {activeBandLabel}
             </span>
-            <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-0.5 text-sm font-bold text-[var(--ink-primary)] tabular-nums">
+            <span className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-0.5 text-sm font-bold text-[var(--ink-primary)] tabular-nums">
               {activeScore}
               {'\u00A0'}%
             </span>

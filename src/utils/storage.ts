@@ -1,5 +1,5 @@
 import { QUESTIONS } from '../data/questions';
-import { buildMindMapReport } from '../engine/archetypes';
+import { buildMindMapReport, matchArchetype } from '../engine/archetypes';
 import { isValidLikertValue } from '../engine/scoring';
 import {
   AXIS_IDS,
@@ -448,7 +448,14 @@ export function loadHistory(): SavedReportRecord[] {
       continue;
     }
     seenIds.add(entry.id);
-    deduped.push(entry);
+    // Uložený název mohl vzniknout starším výpočtem. Report se vždy počítá
+    // znovu, proto se podle čísel srovná i název v seznamu.
+    const { primary } = matchArchetype(entry.profileVector);
+    deduped.push({
+      ...entry,
+      archetypeId: primary.id,
+      archetypeName: primary.name,
+    });
     if (deduped.length >= MAX_HISTORY_ITEMS) {
       break;
     }

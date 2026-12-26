@@ -46,7 +46,7 @@ export function ExportToolbar({ report, onNewTest }: ExportToolbarProps) {
             className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-sm font-bold text-[var(--accent-on-primary)] transition-colors hover:bg-[var(--accent-primary-hover)]"
           >
             <Printer className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>Tisk / Uložit jako PDF</span>
+            <span>Uložit jako PDF nebo vytisknout</span>
           </button>
 
           <button
@@ -56,7 +56,7 @@ export function ExportToolbar({ report, onNewTest }: ExportToolbarProps) {
             className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2 text-sm font-bold text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
           >
             <FileText className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>Exportovat Markdown (.md)</span>
+            <span>Stáhnout text (.md)</span>
           </button>
 
           <button
@@ -66,7 +66,7 @@ export function ExportToolbar({ report, onNewTest }: ExportToolbarProps) {
             className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2 text-sm font-bold text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
           >
             <FileJson className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>Exportovat JSON</span>
+            <span>Stáhnout zálohu (.json)</span>
           </button>
         </div>
 
@@ -77,7 +77,7 @@ export function ExportToolbar({ report, onNewTest }: ExportToolbarProps) {
           className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-3.5 py-2 text-sm font-bold text-[var(--ink-secondary)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)]"
         >
           <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>Nový test / Zpět na úvod</span>
+          <span>Zpět na úvod</span>
         </button>
       </div>
     </section>

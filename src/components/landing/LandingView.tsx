@@ -1,17 +1,13 @@
-import {
-  ArrowRight,
-  Clock,
-  Eye,
-  Layers,
-  ShieldCheck,
-  Sparkles,
-} from 'lucide-react';
+import type { CSSProperties } from 'react';
 import { AXES } from '../../data/questions';
 import type {
   QuizDraft,
   SavedReportRecord,
   TestMode,
 } from '../../types/mindMap';
+import type { SharedProfile } from '../../utils/share';
+import { FriendBanner } from '../pair/FriendBanner';
+import { HeroMap } from './HeroMap';
 import { HistoryComparePanel } from './HistoryComparePanel';
 import { ResumeDraftBanner } from './ResumeDraftBanner';
 
@@ -21,6 +17,8 @@ export interface LandingViewProps {
   selectedHistoryIds: string[];
   canCompareHistory: boolean;
   importError: string | null;
+  friend?: SharedProfile | null;
+  brokenLink?: boolean;
   onStartQuiz: (mode: TestMode) => void;
   onShowDemo: () => void;
   onResumeDraft: () => void;
@@ -31,6 +29,90 @@ export interface LandingViewProps {
   onCompareHistory: () => void;
   onImportJsonFile: (file: File) => void | Promise<unknown>;
   onClearHistory?: () => void;
+  onOpenFriend?: () => void;
+  onDismissFriend?: () => void;
+}
+
+const LEGEND = [
+  {
+    key: 'peak',
+    title: 'Vrchol',
+    text: 'Tady je vaše povaha nejvýraznější. Číslo říká, jak silně k tomu tíhnete.',
+  },
+  {
+    key: 'lake',
+    title: 'Jezero',
+    text: 'Leží naproti nejvyšším vrcholům. Sem se vám moc nechce a stojí vás to víc sil.',
+  },
+  {
+    key: 'trail',
+    title: 'Červená značka',
+    text: 'Hřebenovka přes vaše nejvyšší vrcholy. Po ní se vám jde nejsnáz.',
+  },
+] as const;
+
+function LegendSymbol({ kind }: { kind: (typeof LEGEND)[number]['key'] }) {
+  return (
+    <svg viewBox="0 0 48 48" className="h-12 w-12 shrink-0" aria-hidden="true">
+      {kind === 'peak' ? (
+        <>
+          <path d="M4 40C10 22 15 12 24 12s14 10 20 28" fill="none" stroke="#A8692F" strokeWidth="1.5" />
+          <path d="M11 40c4-12 7-19 13-19s9 7 13 19" fill="none" stroke="#A8692F" strokeWidth="1.5" />
+          <path d="M24 3l6 10H18z" fill="currentColor" />
+        </>
+      ) : null}
+      {kind === 'lake' ? (
+        <path
+          d="M7 27c1-9 9-13 17-12s16 3 17 11-7 12-17 12S6 35 7 27z"
+          fill="#A8D4EE"
+          stroke="#2F7DB5"
+          strokeWidth="2"
+        />
+      ) : null}
+      {kind === 'trail' ? (
+        <path
+          d="M5 39c8-2 8-12 16-13s9-14 22-17"
+          fill="none"
+          stroke="var(--trail-red)"
+          strokeWidth="4"
+          strokeLinecap="round"
+        />
+      ) : null}
+    </svg>
+  );
+}
+
+function Signboard({
+  testId,
+  mark,
+  title,
+  detail,
+  time,
+  onClick,
+}: {
+  testId: string;
+  mark: string;
+  title: string;
+  detail: string;
+  time?: string;
+  onClick: () => void;
+}) {
+  return (
+    <button type="button" data-testid={testId} onClick={onClick} className="signboard">
+      <span
+        aria-hidden="true"
+        className="trail-mark"
+        style={{ '--mark': mark } as CSSProperties}
+      />
+      <span className="min-w-0 flex-1">
+        <span className="block font-display text-[1.45rem] leading-none">{title}</span>
+        <span className="mt-1 block text-sm leading-snug">{detail}</span>
+      </span>
+      {time ? (
+        <span className="shrink-0 font-display text-xl leading-none tabular-nums">{time}</span>
+      ) : null}
+    </button>
+  );
 }
 
 export function LandingView({
@@ -39,6 +121,8 @@ export function LandingView({
   selectedHistoryIds,
   canCompareHistory,
   importError,
+  friend = null,
+  brokenLink = false,
   onStartQuiz,
   onShowDemo,
   onResumeDraft,
@@ -49,149 +133,101 @@ export function LandingView({
   onCompareHistory,
   onImportJsonFile,
   onClearHistory,
+  onOpenFriend,
+  onDismissFriend,
 }: LandingViewProps) {
   const hasResumableDraft =
     draft !== null && Object.keys(draft.answers).length > 0;
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-12 px-4 py-10 sm:space-y-14 sm:px-6 sm:py-14">
-      <section className="space-y-6 border-b border-[var(--border-subtle)] pb-10 sm:pb-12">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-soft)] px-3 py-1 text-xs font-bold text-[var(--accent-primary)]">
-            <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>HEXACO + kognitivní styl a vztah k riziku</span>
-          </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1 text-xs font-bold text-[var(--ink-secondary)]">
-            <ShieldCheck
-              className="h-3.5 w-3.5 shrink-0 text-[var(--accent-primary)]"
-              aria-hidden="true"
+    <div className="mx-auto w-full max-w-5xl space-y-14 px-4 py-7 sm:space-y-20 sm:px-6 sm:py-12">
+      <section className="grid gap-9 lg:grid-cols-[1.05fr_1fr] lg:items-start lg:gap-14">
+        <div className="space-y-6 lg:pt-4">
+          {brokenLink ? (
+            <p
+              role="alert"
+              className="border-l-4 border-[var(--danger)] bg-[var(--danger-soft)] px-4 py-3 text-sm text-[var(--ink-primary)]"
+            >
+              Odkaz na mapu není celý. Požádejte o poslání znovu, ideálně přes
+              tlačítko Poslat odkaz.
+            </p>
+          ) : null}
+          {friend && onOpenFriend ? (
+            <FriendBanner friend={friend} onOpen={onOpenFriend} onDismiss={onDismissFriend} />
+          ) : null}
+
+          <div className="space-y-3">
+            <h1 className="max-w-[13ch] font-display text-[2.9rem] leading-[0.98] text-[var(--ink-primary)] sm:text-[4.2rem]">
+              Nakreslete si mapu své mysli
+            </h1>
+            <p className="max-w-[46ch] text-lg leading-snug text-[var(--ink-secondary)]">
+              Z vašich odpovědí vznikne krajina i osobní portrét. Kde máte
+              vyhraněnou povahu, tam se zvednou hory. Co vám není vlastní,
+              zalije voda.
+            </p>
+          </div>
+
+          {hasResumableDraft ? (
+            <ResumeDraftBanner
+              draft={draft}
+              onResume={onResumeDraft}
+              onDiscard={onDiscardDraft}
             />
-            <span>Bez registrace, bez platební brány</span>
-          </span>
-        </div>
+          ) : null}
 
-        <div className="max-w-3xl space-y-4">
-          <h1 className="font-display text-4xl leading-[1.12] tracking-tight text-[var(--ink-primary)] sm:text-5xl">
-            Hloubkový profil osobnosti a způsobu myšlení
-          </h1>
-          <p className="text-base leading-relaxed text-[var(--ink-secondary)] sm:text-lg">
-            „Mapa Mysli“ propojuje psychometrickou přesnost šesti osobnostních
-            os inspirovaných modelem HEXACO se dvěma osami rozhodování –
-            kognitivním stylem a vztahem k riziku. Získáte jasný archetyp,
-            detektor vnitřních kontrastů, audio předčítání i čistý tisk do PDF.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-4 pt-1">
-          <button
-            type="button"
-            data-testid="show-demo-btn"
-            onClick={onShowDemo}
-            className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-[var(--accent-primary)] bg-[var(--bg-surface)] px-5 py-3 text-sm font-bold text-[var(--accent-primary)] transition-colors hover:bg-[var(--accent-soft)] sm:w-auto"
-          >
-            <Eye className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>Zobrazit ukázkový výsledek</span>
-          </button>
+          <div role="group" aria-label="Kudy se vydat" className="signpost space-y-2.5">
+            <Signboard
+              testId="start-quick-btn"
+              mark="var(--trail-yellow)"
+              title="Rychlý profil"
+              detail={'32\u00A0otázek, hlavní rysy'}
+              time={'4\u00A0min'}
+              onClick={() => onStartQuiz('quick')}
+            />
+            <Signboard
+              testId="start-deep-btn"
+              mark="var(--trail-red)"
+              title="Hloubkový profil"
+              detail={'64\u00A0otázek, přesnější mapa'}
+              time={'10\u00A0min'}
+              onClick={() => onStartQuiz('deep')}
+            />
+            <Signboard
+              testId="show-demo-btn"
+              mark="var(--trail-green)"
+              title="Zobrazit ukázkový výsledek"
+              detail="Celý výsledek bez vyplňování"
+              onClick={onShowDemo}
+            />
+          </div>
           <p className="text-sm text-[var(--ink-secondary)]">
-            Prohlédněte si plný interaktivní report nanečisto bez nutnosti
-            vyplňování.
+            Zdarma a bez registrace. Odpovědi zůstávají ve vašem telefonu nebo
+            počítači.
           </p>
         </div>
+
+        <HeroMap />
       </section>
 
-      {hasResumableDraft ? (
-        <ResumeDraftBanner
-          draft={draft}
-          onResume={onResumeDraft}
-          onDiscard={onDiscardDraft}
-        />
-      ) : null}
-
-      <section aria-labelledby="mode-selection-heading" className="space-y-6">
-        <div className="space-y-1.5">
-          <p className="text-xs font-bold tracking-wider text-[var(--accent-primary)] uppercase">
-            Začít nový profil
-          </p>
-          <h2
-            id="mode-selection-heading"
-            className="font-display text-2xl text-[var(--ink-primary)] sm:text-3xl"
-          >
-            Vyberte si hloubku dotazníku
-          </h2>
-        </div>
-
-        <div className="grid gap-5 md:grid-cols-2">
-          <article className="flex min-w-0 flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 transition-colors hover:border-[var(--accent-primary)]/60">
-            <div className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--bg-subtle)] px-3 py-1 text-xs font-bold text-[var(--ink-primary)] tabular-nums">
-                  <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  <span>32{'\u00A0'}otázek · cca 4{'\u00A0'}minuty</span>
-                </span>
+      <section aria-labelledby="legend-heading" className="space-y-5">
+        <h2 id="legend-heading" className="font-display text-3xl text-[var(--ink-primary)] sm:text-4xl">
+          Jak mapu číst
+        </h2>
+        <ul className="grid gap-5 sm:grid-cols-3 sm:gap-8">
+          {LEGEND.map((item) => (
+            <li key={item.key} className="flex gap-4 text-[var(--ink-primary)] sm:flex-col sm:gap-2">
+              <LegendSymbol kind={item.key} />
+              <div className="min-w-0">
+                <h3 className="font-display text-xl">{item.title}</h3>
+                <p className="leading-snug text-[var(--ink-secondary)]">{item.text}</p>
               </div>
-
-              <div className="space-y-2">
-                <h3 className="font-display text-2xl text-[var(--ink-primary)]">
-                  Rychlý profil
-                </h3>
-                <p className="text-sm leading-relaxed text-[var(--ink-secondary)]">
-                  Čtyři pečlivě vyvážené výroky na každou z osmi os (přímé i
-                  reverzní položky). Ideální volba pro svižný, přesto přesný
-                  obraz vašeho myšlení a rozhodování.
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-6">
-              <button
-                type="button"
-                data-testid="start-quick-btn"
-                onClick={() => onStartQuiz('quick')}
-                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent-primary)] px-5 py-3 text-sm font-bold text-[var(--accent-on-primary)] transition-colors hover:bg-[var(--accent-primary-hover)]"
-              >
-                <span>Spustit rychlý profil</span>
-                <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-              </button>
-            </div>
-          </article>
-
-          <article className="flex min-w-0 flex-col justify-between rounded-2xl border border-[var(--accent-primary)]/40 bg-[var(--bg-surface)] p-6 transition-colors hover:border-[var(--accent-primary)]">
-            <div className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-soft)] px-3 py-1 text-xs font-bold text-[var(--accent-primary)] tabular-nums">
-                  <Layers className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  <span>64{'\u00A0'}otázek · cca 10{'\u00A0'}minut</span>
-                </span>
-                <span className="rounded-full bg-[var(--accent-warm-soft)] px-2.5 py-0.5 text-xs font-bold text-[var(--accent-warm)]">
-                  Vyšší přesnost
-                </span>
-              </div>
-
-              <div className="space-y-2">
-                <h3 className="font-display text-2xl text-[var(--ink-primary)]">
-                  Hloubkový profil
-                </h3>
-                <p className="text-sm leading-relaxed text-[var(--ink-secondary)]">
-                  Osm výroků na každou osu pro jemné rozlišení nuancí,
-                  spolehlivější zachycení vnitřních kontrastů a bohatší základ
-                  pro budoucí srovnání v čase.
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-6">
-              <button
-                type="button"
-                data-testid="start-deep-btn"
-                onClick={() => onStartQuiz('deep')}
-                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent-primary)] px-5 py-3 text-sm font-bold text-[var(--accent-on-primary)] transition-colors hover:bg-[var(--accent-primary-hover)]"
-              >
-                <span>Spustit hloubkový profil</span>
-                <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-              </button>
-            </div>
-          </article>
-        </div>
+            </li>
+          ))}
+        </ul>
+        <p className="max-w-[62ch] leading-relaxed text-[var(--ink-secondary)]">
+          Místa na mapě mají všichni stejně rozložená. Když si svou krajinu
+          položíte vedle krajiny někoho jiného, uvidíte rozdíly na první pohled.
+        </p>
       </section>
 
       <HistoryComparePanel
@@ -208,55 +244,38 @@ export function LandingView({
       />
 
       <section aria-labelledby="axes-overview-heading" className="space-y-6">
-        <div className="max-w-3xl space-y-2">
-          <p className="text-xs font-bold tracking-wider text-[var(--accent-primary)] uppercase">
-            Psychometrický rámec
-          </p>
+        <div className="max-w-[62ch] space-y-2">
           <h2
             id="axes-overview-heading"
-            className="font-display text-2xl text-[var(--ink-primary)] sm:text-3xl"
+            className="font-display text-3xl text-[var(--ink-primary)] sm:text-4xl"
           >
-            Osm měřených bipolárních os
+            Co se měří
           </h2>
-          <p className="text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-base">
-            Každá osa popisuje přirozené spektrum mezi dvěma rovnocennými póly.
-            Žádná strana není „správná“ ani „špatná“ – ukazuje, kde čerpáte
-            energii a jak přirozeně přistupujete ke světu.
+          <p className="leading-relaxed text-[var(--ink-secondary)]">
+            Osm os, každá mezi dvěma rovnocennými póly. Žádná strana není
+            správná ani špatná.
           </p>
         </div>
 
-        <ol className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {AXES.map((axis, index) => (
+        <ul className="grid border-t border-[var(--border-subtle)] md:grid-cols-2 md:gap-x-12">
+          {AXES.map((axis) => (
             <li
               key={axis.id}
-              className="min-w-0 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5"
+              className="min-w-0 border-b border-[var(--border-subtle)] py-4"
             >
-              <p className="text-xs font-bold tracking-wider text-[var(--ink-secondary)] uppercase tabular-nums">
-                Osa {index + 1}
-              </p>
-              <h3 className="mt-1 font-display text-xl text-[var(--ink-primary)] break-words">
+              <h3 className="font-display text-xl text-[var(--ink-primary)] break-words">
                 {axis.name}
               </h3>
-              <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-bold text-[var(--accent-primary)] min-w-0 break-words">
-                <span className="min-w-0 break-words">
-                  {axis.leftPole.label}
-                </span>
-                <span
-                  aria-hidden="true"
-                  className="text-[var(--ink-secondary)]"
-                >
-                  ↔
-                </span>
-                <span className="min-w-0 break-words">
-                  {axis.rightPole.label}
-                </span>
+              <p className="mt-1 flex items-baseline justify-between gap-4 text-sm font-bold text-[var(--accent-primary)]">
+                <span className="min-w-0 break-words">{axis.leftPole.label}</span>
+                <span className="min-w-0 text-right break-words">{axis.rightPole.label}</span>
               </p>
-              <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink-secondary)] break-words">
+              <p className="mt-1.5 text-sm leading-relaxed text-[var(--ink-secondary)] break-words">
                 {axis.summary}
               </p>
             </li>
           ))}
-        </ol>
+        </ul>
       </section>
     </div>
   );

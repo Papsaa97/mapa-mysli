@@ -17,7 +17,7 @@ export function DisclaimerFooter({ className = '' }: DisclaimerFooterProps) {
               aria-hidden="true"
             />
             <div className="min-w-0 space-y-1.5">
-              <h2 className="text-xs font-bold tracking-wider text-[var(--ink-primary)] uppercase">
+              <h2 className="text-xs font-bold text-[var(--ink-primary)]">
                 Upozornění k interpretaci
               </h2>
               <p className="text-sm leading-relaxed text-[var(--ink-secondary)]">
@@ -35,7 +35,7 @@ export function DisclaimerFooter({ className = '' }: DisclaimerFooterProps) {
               aria-hidden="true"
             />
             <div className="min-w-0 space-y-1.5">
-              <h2 className="text-xs font-bold tracking-wider text-[var(--ink-primary)] uppercase">
+              <h2 className="text-xs font-bold text-[var(--ink-primary)]">
                 Soukromí bez kompromisů
               </h2>
               <p className="text-sm leading-relaxed text-[var(--ink-secondary)]">

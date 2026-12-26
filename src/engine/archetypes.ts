@@ -17,7 +17,15 @@ import {
   type TestMode,
 } from '../types/mindMap';
 
-const MAX_EUCLIDEAN_DISTANCE = Math.sqrt(AXIS_IDS.length) * 100;
+/**
+ * Průměrná odchylka od středu (v bodech), při které už má profil dost výrazný
+ * tvar na to, aby se dal porovnávat s vyhraněnými archetypy.
+ */
+const FULL_SHAPE_RMS = 12;
+/** Odchylka, při které shoda s vyrovnaným archetypem klesne na nulu. */
+const FLAT_PROFILE_RMS_LIMIT = 21;
+/** Archetyp bez vlastního tvaru (všechny osy u středu) se hodnotí plochostí. */
+const FLAT_TARGET_RMS = 5;
 const QUANTIZE_SCALE = 1e9;
 const LOW_BAND_MAX = 39;
 const HIGH_BAND_MIN = 61;
@@ -1791,6 +1799,32 @@ const EXTREME_AXIS_OVERRIDES: Readonly<Record<AxisId, ExtremeAxisOverride>> =
     },
   });
 
+/**
+ * Podobnost tvaru profilu a archetypu v rozsahu 0–1.
+ *
+ * Prostá vzdálenost bodů zvýhodňovala archetyp uprostřed škály: skutečné
+ * profily leží blíž středu než vyhraněné vzory, takže většina lidí dostala
+ * stejný výsledek. Porovnáváme proto směr odchylek od středu (kosinová
+ * podobnost). Vyrovnaný archetyp vyhrává jen tehdy, když je profil opravdu
+ * plochý.
+ */
+function shapeSimilarity(
+  dot: number,
+  profileSquares: number,
+  targetSquares: number,
+): number {
+  const profileRms = Math.sqrt(profileSquares / AXIS_IDS.length);
+  const targetRms = Math.sqrt(targetSquares / AXIS_IDS.length);
+  if (targetRms < FLAT_TARGET_RMS) {
+    return Math.max(0, 1 - Math.abs(profileRms - targetRms) / FLAT_PROFILE_RMS_LIMIT);
+  }
+  if (profileRms === 0) {
+    return 0;
+  }
+  const cosine = dot / Math.sqrt(profileSquares * targetSquares);
+  return Math.min(1, Math.max(0, cosine * Math.min(1, profileRms / FULL_SHAPE_RMS)));
+}
+
 export function matchArchetype(
   profileVector: AxisProfileVector,
   catalog: readonly ArchetypeDefinition[] = ARCHETYPES,
@@ -1804,6 +1838,7 @@ export function matchArchetype(
   interface ScoredArchetype {
     archetype: ArchetypeDefinition;
     matchPercent: number;
+    similarity: number;
     distance: number;
     l1: number;
     catalogIndex: number;
@@ -1823,19 +1858,27 @@ export function matchArchetype(
     const target = sanitizeProfileVector(archetype.targetProfile);
     let sumSquares = 0;
     let l1 = 0;
+    let dot = 0;
+    let profileSquares = 0;
+    let targetSquares = 0;
     for (const axisId of AXIS_IDS) {
       const diff = cleanProfile[axisId] - target[axisId];
       sumSquares += diff * diff;
       l1 += Math.abs(diff);
+      const profileOffset = cleanProfile[axisId] - 50;
+      const targetOffset = target[axisId] - 50;
+      dot += profileOffset * targetOffset;
+      profileSquares += profileOffset * profileOffset;
+      targetSquares += targetOffset * targetOffset;
     }
     const distance = normalizeZero(Math.sqrt(sumSquares));
     const normalizedL1 = normalizeZero(l1);
-    const matchPercent = normalizeZero(
-      Math.round(Math.max(0, 1 - distance / MAX_EUCLIDEAN_DISTANCE) * 100),
-    );
+    const similarity = shapeSimilarity(dot, profileSquares, targetSquares);
+    const matchPercent = normalizeZero(Math.round(similarity * 100));
     scored.push({
       archetype,
       matchPercent,
+      similarity,
       distance,
       l1: normalizedL1,
       catalogIndex,
@@ -1843,6 +1886,12 @@ export function matchArchetype(
   }
 
   scored.sort((a, b) => {
+    const similarityDiff =
+      Math.round(b.similarity * QUANTIZE_SCALE) -
+      Math.round(a.similarity * QUANTIZE_SCALE);
+    if (similarityDiff !== 0) {
+      return similarityDiff;
+    }
     const distDiff =
       Math.round(a.distance * QUANTIZE_SCALE) -
       Math.round(b.distance * QUANTIZE_SCALE);

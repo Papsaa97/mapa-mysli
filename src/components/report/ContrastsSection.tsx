@@ -18,10 +18,10 @@ function contrastBadgeStyle(kind: ContrastKind): string {
 
 function contrastBorderAccent(kind: ContrastKind): string {
   if (kind === 'tension') {
-    return 'border-[var(--accent-warm)]/40';
+    return 'border-[var(--accent-warm)]';
   }
   if (kind === 'synergy') {
-    return 'border-[var(--accent-primary)]/40';
+    return 'border-[var(--accent-primary)]';
   }
   return 'border-[var(--border-subtle)]';
 }
@@ -35,19 +35,14 @@ export function ContrastsSection({ contrasts }: ContrastsSectionProps) {
       className="scroll-mt-24 space-y-6 sm:scroll-mt-36"
     >
       <div className="max-w-3xl space-y-1.5">
-        <p className="text-xs font-bold tracking-wider text-[var(--accent-warm)] uppercase">
-          Detektor vnitřních kontrastů
-        </p>
         <h2
           id="contrasts-section-heading"
-          className="font-display text-2xl text-[var(--ink-primary)] sm:text-3xl"
+          className="font-display text-3xl text-[var(--ink-primary)] sm:text-4xl"
         >
-          Klíčová napětí a synergie ve vašem profilu
+          Kde se vaše rysy podporují a kde perou
         </h2>
         <p className="text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-base">
-          Samotná čísla na jednotlivých osách neříkají vše – skutečnou hloubku
-          profilu odhaluje až to, jak spolu vaše nejvýraznější rysy spolupracují
-          nebo si vytvářejí tvůrčí napětí.
+          Zajímavější než jednotlivá čísla je, co dělají dohromady.
         </p>
       </div>
 
@@ -56,11 +51,11 @@ export function ContrastsSection({ contrasts }: ContrastsSectionProps) {
           <article
             key={contrast.id}
             data-testid="contrast-card"
-            className={`print-avoid-break min-w-0 rounded-2xl border bg-[var(--bg-surface)] p-5 sm:p-7 ${contrastBorderAccent(contrast.kind)}`}
+            className={`print-avoid-break min-w-0 border-l-4 bg-[var(--bg-surface)] p-5 sm:p-7 ${contrastBorderAccent(contrast.kind)}`}
           >
             <div className="flex flex-wrap items-center gap-2">
               <span
-                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${contrastBadgeStyle(contrast.kind)}`}
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-bold ${contrastBadgeStyle(contrast.kind)}`}
               >
                 {contrast.kind === 'synergy' ? (
                   <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -78,7 +73,7 @@ export function ContrastsSection({ contrasts }: ContrastsSectionProps) {
                 return (
                   <span
                     key={`${contrast.id}-${axisId}`}
-                    className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2.5 py-0.5 text-xs font-bold text-[var(--ink-secondary)]"
+                    className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2.5 py-0.5 text-xs font-bold text-[var(--ink-secondary)]"
                   >
                     <Compass
                       className="h-3 w-3 shrink-0 text-[var(--accent-primary)]"
@@ -98,10 +93,10 @@ export function ContrastsSection({ contrasts }: ContrastsSectionProps) {
               {contrast.explanation}
             </p>
 
-            <div className="mt-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/80 p-4">
-              <p className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wider text-[var(--accent-primary)] uppercase">
+            <div className="mt-4 border-t border-[var(--border-subtle)] pt-4">
+              <p className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--accent-primary)]">
                 <Lightbulb className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>Jak s tím pracovat v praxi</span>
+                <span>Zkuste to takhle</span>
               </p>
               <p className="mt-1.5 text-sm leading-relaxed text-[var(--ink-primary)] break-words">
                 {contrast.practicalTip}

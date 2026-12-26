@@ -19,7 +19,7 @@ function bandBadgeClass(band: BandLevel): string {
     return 'bg-[var(--accent-soft)] text-[var(--accent-primary)]';
   }
   if (band === 'low') {
-    return 'bg-[var(--accent-warm-soft)] text-[var(--accent-warm)]';
+    return 'bg-[var(--band-low-soft)] text-[var(--band-low)]';
   }
   return 'border border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--ink-primary)]';
 }
@@ -40,24 +40,20 @@ export function AxisDeepDiveList({ report }: AxisDeepDiveListProps) {
       className="scroll-mt-24 space-y-6 sm:scroll-mt-36"
     >
       <div className="max-w-3xl space-y-1.5">
-        <p className="text-xs font-bold tracking-wider text-[var(--accent-primary)] uppercase">
-          Hloubkový rozbor
-        </p>
         <h2
           id="axis-deep-dive-heading"
-          className="font-display text-2xl text-[var(--ink-primary)] sm:text-3xl"
+          className="font-display text-3xl text-[var(--ink-primary)] sm:text-4xl"
         >
-          Detailní výklad všech osmi os
+          Osa po ose
         </h2>
         <p className="text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-base">
-          U každé osy vidíte kompletní spektrum všech tří pásem najednou – vaše
-          aktuální pásmo je barevně zvýrazněno, abyste snadno porozuměli nejen
-          svému výsledku, ale i širšímu kontextu celé škály.
+          Všechna tři pásma u každé osy najednou. Vaše je zvýrazněné, ostatní
+          ukazují, jak stejnou věc prožívají lidé jinde na škále.
         </p>
       </div>
 
-      <div className="space-y-5">
-        {AXES.map((axis, index) => {
+      <div className="space-y-9">
+        {AXES.map((axis) => {
           const result = resultsById.get(axis.id);
           if (!result) {
             return null;
@@ -67,13 +63,10 @@ export function AxisDeepDiveList({ report }: AxisDeepDiveListProps) {
             <article
               key={axis.id}
               data-testid={`axis-deep-dive-${axis.id}`}
-              className="print-avoid-break min-w-0 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-7"
+              className="print-avoid-break min-w-0 border-t border-[var(--border-subtle)] pt-6"
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0 space-y-1">
-                  <p className="text-xs font-bold tracking-wider text-[var(--ink-secondary)] uppercase tabular-nums">
-                    Osa {index + 1} z {AXES.length}
-                  </p>
                   <h3 className="font-display text-2xl text-[var(--ink-primary)] break-words">
                     {axis.name}
                   </h3>
@@ -81,11 +74,11 @@ export function AxisDeepDiveList({ report }: AxisDeepDiveListProps) {
 
                 <div className="flex shrink-0 flex-wrap items-center gap-2">
                   <span
-                    className={`rounded-full px-3 py-1 text-xs font-bold ${bandBadgeClass(result.band)}`}
+                    className={`rounded-lg px-3 py-1 text-xs font-bold ${bandBadgeClass(result.band)}`}
                   >
                     Pásmo: {result.bandLabel}
                   </span>
-                  <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1 text-xs font-bold text-[var(--ink-primary)] tabular-nums">
+                  <span className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1 text-xs font-bold text-[var(--ink-primary)] tabular-nums">
                     Skóre: {result.score}
                     {'\u00A0'}%
                   </span>
@@ -114,7 +107,7 @@ export function AxisDeepDiveList({ report }: AxisDeepDiveListProps) {
               </p>
 
               {/* All 3 bands rendered visibly simultaneously (no tabs, no carousels, no hidden text) */}
-              <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-3">
+              <div className="mt-5 grid grid-cols-1 gap-3.5 md:grid-cols-3 md:gap-6">
                 {BAND_ORDER.map((level) => {
                   const detail = axis.bands[level];
                   const isActive = result.band === level;
@@ -125,10 +118,10 @@ export function AxisDeepDiveList({ report }: AxisDeepDiveListProps) {
                       data-testid={`axis-band-${axis.id}-${level}`}
                       data-active={isActive ? 'true' : 'false'}
                       aria-current={isActive ? 'true' : undefined}
-                      className={`min-w-0 rounded-xl border p-4 transition-colors ${
+                      className={`min-w-0 border-l-4 py-1 pl-4 ${
                         isActive
-                          ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)]'
-                          : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)]/70'
+                          ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] py-3 pr-3'
+                          : 'border-[var(--border-subtle)]'
                       }`}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -137,7 +130,7 @@ export function AxisDeepDiveList({ report }: AxisDeepDiveListProps) {
                           {detail.rangeLabel.replace(' %', '\u00A0%')})
                         </span>
                         {isActive ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-[var(--accent-primary)] px-2 py-0.5 text-[11px] font-bold text-[var(--accent-on-primary)]">
+                          <span className="inline-flex items-center gap-1 rounded-lg bg-[var(--accent-primary)] px-2 py-0.5 text-[11px] font-bold text-[var(--accent-on-primary)]">
                             <CheckCircle2
                               className="h-3 w-3 shrink-0"
                               aria-hidden="true"

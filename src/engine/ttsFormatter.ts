@@ -1,3 +1,4 @@
+import { buildPortrait } from './portrait';
 import { AXIS_MAP } from '../data/questions';
 import {
   AXIS_IDS,
@@ -258,6 +259,26 @@ export function formatReportForTts(report: MindMapReport): TtsReportOutput {
     'archetype',
     'Váš osobnostní archetyp',
     archetypeText,
+  );
+
+  // 2b. Osobní portrét
+  const portrait = buildPortrait(report.scoring.profileVector);
+  pushParagraph(
+    'tts-portrait',
+    'portrait',
+    'Váš osobní portrét',
+    [
+      `Temperament: ${ensureSentenceEnd(portrait.temperament.headline)}`,
+      portrait.temperament.text,
+      `Styl myšlení: ${ensureSentenceEnd(portrait.thinking[0].name)}`,
+      portrait.thinking[0].text,
+      `Co vás žene: ${ensureSentenceEnd(portrait.drives[0].name)}`,
+      portrait.drives[0].text,
+      ...portrait.chapters.flatMap((chapter) => [
+        ensureSentenceEnd(chapter.title),
+        chapter.text,
+      ]),
+    ].join(' '),
   );
 
   // 3. Axes (4 paragraphs of 2 axes each in canonical AXIS_IDS order)

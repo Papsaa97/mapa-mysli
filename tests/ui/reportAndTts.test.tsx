@@ -427,7 +427,7 @@ describe('M4 Report Dashboard, Interactive SVG Radar, TTS Player, Compare & App 
       expect(highBand.textContent).not.toContain('61–100 %');
     });
 
-    it('distinguishes pointer click from keyboard focus on RadarChart vertices (G2) and uses md:sticky on report nav (G3)', () => {
+    it('distinguishes pointer click from keyboard focus on RadarChart vertices (G2) and keeps the report nav sticky in a single scrollable row (G3)', () => {
       const demoReport = buildMindMapReport(getDemoAnswers('deep'), {
         mode: 'deep',
         isDemo: true,
@@ -441,7 +441,7 @@ describe('M4 Report Dashboard, Interactive SVG Radar, TTS Player, Compare & App 
       const reportNav = screen.getByRole('navigation', {
         name: 'Navigace v reportu',
       });
-      expect(reportNav).toHaveClass('md:sticky', 'md:top-[69px]');
+      expect(reportNav).toHaveClass('sticky', 'overflow-x-auto');
       expect(reportNav).not.toHaveClass('sm:sticky');
 
       const readout = screen.getByTestId('radar-readout');
@@ -703,7 +703,7 @@ describe('M4 Report Dashboard, Interactive SVG Radar, TTS Player, Compare & App 
 
         const copyBtn = screen.getByTestId('tts-copy-btn');
         expect(copyBtn).toBeEnabled();
-        expect(copyBtn).toHaveTextContent('Zkopírovat čistý text pro TTS');
+        expect(copyBtn).toHaveTextContent('Zkopírovat text');
 
         fireEvent.click(copyBtn);
 

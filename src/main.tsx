@@ -1,9 +1,9 @@
-import '@fontsource/dm-serif-display/latin-400.css';
-import '@fontsource/dm-serif-display/latin-ext-400.css';
-import '@fontsource/lato/latin-400.css';
-import '@fontsource/lato/latin-ext-400.css';
-import '@fontsource/lato/latin-700.css';
-import '@fontsource/lato/latin-ext-700.css';
+import '@fontsource/barlow/latin-400.css';
+import '@fontsource/barlow/latin-ext-400.css';
+import '@fontsource/barlow/latin-700.css';
+import '@fontsource/barlow/latin-ext-700.css';
+import '@fontsource/barlow-condensed/latin-600.css';
+import '@fontsource/barlow-condensed/latin-ext-600.css';
 import './index.css';
 
 import { StrictMode } from 'react';
@@ -21,3 +21,11 @@ createRoot(rootElement).render(
     <App />
   </StrictMode>,
 );
+
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {
+      // Bez service workeru appka funguje dál, jen ne offline.
+    });
+  });
+}
