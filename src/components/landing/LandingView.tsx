@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import { EXPLORATION_ITEM_COUNT } from '../../data/exploration';
 import { AXES, QUESTIONS } from '../../data/questions';
+import { INTIMACY_ITEMS, INTIMACY_MINUTES } from '../../data/intimacy';
 import type { ExplorationDraft } from '../../hooks/useExploration';
 import type {
   QuizDraft,
@@ -26,6 +27,7 @@ export interface LandingViewProps {
   onResumeExploration?: (reportId: string) => void;
   onDiscardExploration?: () => void;
   onShowDemo: () => void;
+  onOpenIntimacy?: () => void;
   onResumeDraft: () => void;
   onDiscardDraft: () => void;
   onOpenHistoryReport: (id: string) => void;
@@ -152,6 +154,7 @@ export function LandingView({
   onResumeExploration,
   onDiscardExploration,
   onShowDemo,
+  onOpenIntimacy,
   onResumeDraft,
   onDiscardDraft,
   onOpenHistoryReport,
@@ -303,6 +306,35 @@ export function LandingView({
           ))}
         </ul>
       </section>
+
+      {onOpenIntimacy ? (
+        <section
+          aria-labelledby="intimacy-heading"
+          data-testid="landing-intimacy"
+          className="grid gap-5 md:grid-cols-2 md:items-center md:gap-12"
+        >
+          <div className="space-y-2">
+            <h2
+              id="intimacy-heading"
+              className="font-display text-3xl text-[var(--ink-primary)] sm:text-4xl"
+            >
+              Zvlášť a jen pro dospělé
+            </h2>
+            <p className="max-w-[54ch] leading-relaxed text-[var(--ink-secondary)]">
+              Co ve vás budí touhu a co ji brzdí, kdo vás přitahuje a podle čeho poznáte lásku.
+              S mapou se to nemíchá a do odkazu pro kamaráda se z toho nic nedostane.
+            </p>
+          </div>
+          <Signboard
+            testId="open-intimacy-btn"
+            mark="#17211B"
+            title="Blízkost a intimita"
+            detail={`Od 18\u00A0let, ${INTIMACY_ITEMS.length}\u00A0otázek, každá se dá přeskočit`}
+            time={`${INTIMACY_MINUTES}\u00A0min`}
+            onClick={onOpenIntimacy}
+          />
+        </section>
+      ) : null}
 
       <section aria-labelledby="legend-heading" className="space-y-5">
         <h2 id="legend-heading" className="font-display text-3xl text-[var(--ink-primary)] sm:text-4xl">

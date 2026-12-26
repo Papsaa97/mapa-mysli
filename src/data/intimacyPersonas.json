@@ -1,0 +1,362 @@
+[
+  {
+    "id": "harmonicky-pruvodce",
+    "name": "Harmonický střed",
+    "subtitle": "Vyvážené naladění, pružná souhra a vědomá otevřenost",
+    "description": "Váš přístup k intimitě vyniká přirozenou rovnováhou a schopností citlivě se naladit na konkrétní okamžik i člověka po vašem boku. Neupínáte se k jedinému scénáři — dokážete si naplno užít pomalou něžnou blízkost stejně jako spontánní jiskru, vést i s důvěrou následovat. Díky této vnitřní pružnosti vytváříte uvolněný prostor, ve kterém se lidé vedle vás cítí přijímaní a v bezpečí. Právě vědomé naslouchání vlastním potřebám v dané chvíli z vás dělá vnímavého a vyrovnaného partnera či partnerku.",
+    "target": {
+      "drive": 50,
+      "dominance": 50,
+      "exploration": 50,
+      "affection": 50
+    },
+    "priorities": [
+      "Vzájemné naladění a přirozený soulad tempa v daném okamžiku",
+      "Rovnocenný dialog, ve kterém mají prostor potřeby obou stran",
+      "Rovnováha mezi citovou blízkostí a hravým smyslovým prožitkem",
+      "Respekt k jasnému souhlasu a proměnlivým náladám v průběhu času"
+    ],
+    "challenges": [
+      {
+        "risk": "Přirozená přizpůsobivost může někdy vést k tomu, že ustupujete do pozadí a méně jasně pojmenováváte vlastní aktuální přání.",
+        "solution": "Před intimní chvílí i v běžném rozhovoru se na okamžik zastavte u sebe a nahlas pojmenujte alespoň jednu věc, na kterou máte právě chuť."
+      },
+      {
+        "risk": "Protějšek s vyhraněnějším stylem si může vaši flexibilitu vyložit jako nerozhodnost ohledně hranic.",
+        "solution": "Ujistěte druhého člověka, že vaše otevřenost má jasná a pevná pravidla — otevřeně sdílejte jak to, co rádi střídáte, tak to, co pro vás není příjemné."
+      },
+      {
+        "risk": "Při delší rutině může chybět jasný impuls k obměně tempa nebo rolí.",
+        "solution": "Čas od času si vědomě prohoďte iniciativu nebo společně naplánujte večer s odlišnou atmosférou, aby zůstala souhra svěží."
+      }
+    ]
+  },
+  {
+    "id": "odvazny-architekt",
+    "name": "Velitel rozkoše",
+    "subtitle": "Sebejisté vedení, intenzivní rozkoš a odvážné objevování",
+    "description": "Do intimity vstupujete odvážně, sebevědomě a bez zbytečných výčitek. Přirozeně se ujímáte vedení při vytváření intenzivních, nekonvenčních zážitků, ve kterých je rozkoš smyslem okamžiku a objevování životním stylem. Silná tělesná chemie, vysoké tempo i tvořivá hra s fantaziemi vás nabíjejí živou energií. Když tuto výraznou iniciativu propojíte s pozorným vnímáním hranic, souhlasu a následné péče, vytváříte mimořádně strhující a bezpečný prostor pro obě strany.",
+    "target": {
+      "drive": 82,
+      "dominance": 82,
+      "exploration": 82,
+      "affection": 24
+    },
+    "priorities": [
+      "Přebírání iniciativy v dobrodružných a tvořivých setkáních",
+      "Upřednostňování intenzity, novosti a rozmanitých podnětů",
+      "Propojování sebevědomí s nespoutanou smyslovou rozkoší",
+      "Jasná domluva o souhlasu a hranicích jako základ svobodného objevování"
+    ],
+    "challenges": [
+      {
+        "risk": "Riziko zahlcujícího tempa: vaše vysoká intenzita a rychlý spád mohou způsobit, že protějšek bude mít potíže udržet s vámi krok.",
+        "solution": "Průběžně se ptejte a ujišťujte, jak se druhý člověk cítí, a vyvažujte vysokou intenzitu krátkými vědomými pauzami."
+      },
+      {
+        "risk": "Zanedbávání jemnější stránky: silná vášeň a touha po intenzitě mohou snadno zastínit něžnost a klidné citové napojení.",
+        "solution": "Vědomě zařazujte pomalejší rituály před sblížením i jako následnou péči po něm, aby celý zážitek zůstal uzemněný a hřejivý."
+      },
+      {
+        "risk": "Rozmazané hranice při objevování: chuť po dobrodružství a experimentování může ve víru okamžiku sklouznout do nepohodlí.",
+        "solution": "Vyjasňujte si společné hranice, signály zpomalení a očekávání brzy — ideálně v klidném rozhovoru ještě předem."
+      }
+    ]
+  },
+  {
+    "id": "vasnivy-ochrance",
+    "name": "Vášnivý ochránce",
+    "subtitle": "Pevná opora, silná oddanost a hřejivá vášeň v důvěře",
+    "description": "Spojujete silnou, hřejivou vášeň s pevným pocitem zodpovědnosti a hlubokou citovou oddaností. V intimních chvílích rádi přebíráte vedení a vytváříte stabilní, chráněný prostor, ve kterém se váš protějšek může plně uvolnit. Místo složitých experimentů vás naplňuje opravdovost, intenzivní dotek a spolehlivé rituály, které posilují vzájemné pouto. Vaše kombinace živé touhy a věrné opory dává vztahu hlubokou jistotu i magnetické napětí.",
+    "target": {
+      "drive": 80,
+      "dominance": 82,
+      "exploration": 26,
+      "affection": 80
+    },
+    "priorities": [
+      "Hluboká vzájemná důvěra, oddanost a citové bezpečí ve vztahu",
+      "Sebejistá iniciativa spojená s pozornou péčí o pohodu druhého člověka",
+      "Pravidelná, autentická fyzická blízkost, která udržuje živou jiskru",
+      "Osvědčené a přirozené formy intimity postavené na opravdovém kontaktu"
+    ],
+    "challenges": [
+      {
+        "risk": "Silná potřeba nést odpovědnost za průběh intimity může někdy ubírat prostor spontánní iniciativě ze strany protějšku.",
+        "solution": "Občas vědomě pozvěte druhého člověka, aby určil tempo nebo první krok, a dopřejte si zakusit péči i z druhé strany."
+      },
+      {
+        "risk": "Když je rytmus touhy partnera či partnerky klidnější, můžete odstup mylně číst jako pokles citového pouta.",
+        "solution": "Oddělujte lásku od aktuální chuti k fyzické blízkosti a v obdobích nižší frekvence pečujte o citové napojení skrze objetí, rozhovor a společný čas."
+      }
+    ]
+  },
+  {
+    "id": "hravy-vizionar",
+    "name": "Hravý vizionář",
+    "subtitle": "Tvůrčí fantazie, živá radost a hluboké citové propojení",
+    "description": "Intimitu vnímáte jako živé společné hřiště, na kterém se snoubí hluboká láska s tvořivou zvídavostí. Právě pevné citové bezpečí je pro vás odrazovým můstkem k tomu, abyste s lehkostí sdíleli fantazie, obměňovali role a vnášeli do blízkosti čerstvý vítr. Vaše živá energie a humor dokážou rozpustit ostych a proměnit společné chvíle v dobrodružství, které dlouhodobě posiluje vztah. Souhra srdce, fantazie a vzájemného souhlasu je vaším přirozeným živlem.",
+    "target": {
+      "drive": 76,
+      "dominance": 52,
+      "exploration": 82,
+      "affection": 78
+    },
+    "priorities": [
+      "Citové bezpečí a důvěra jako základ pro svobodnou tvořivost",
+      "Hravé sdílení fantazií, humoru a nových inspirací v páru",
+      "Pružné střídání iniciativy podle společné nálady",
+      "Živá vášeň, která udržuje dlouhodobý vztah svěží a pestrý"
+    ],
+    "challenges": [
+      {
+        "risk": "Pokud má protějšek konzervativnější nastavení, může se cítit pod tlakem vašich četných nápadů na obměnu.",
+        "solution": "Navrhujte novinky jako nezávazné pozvání bez očekávání a využijte společný seznam „chci / možná časem / nechci“, který respektuje tempo obou stran."
+      },
+      {
+        "risk": "V náročných obdobích, kdy chybí energie na velké nápady, se může zdát, že intimita ztrácí kouzlo.",
+        "solution": "Připomínejte si, že i jednoduchá, tichá blízkost má obrovskou hloubku — tvořivost může spočívat i v drobném detailu, třeba ve světle, hudbě nebo pomalém doteku."
+      },
+      {
+        "risk": "Sdílení osobních fantazií vyžaduje citlivé načasování, aby zůstalo v bezpečném a respektujícím rámci.",
+        "solution": "Domluvte si společné pravidlo, že vyslovená fantazie je pozvánkou k rozhovoru, nikoli závazkem ji ihned uskutečnit."
+      }
+    ]
+  },
+  {
+    "id": "smyslovy-pozitkar",
+    "name": "Smyslový požitkář",
+    "subtitle": "Živá tělesná radost, bezprostřední jiskra a uvolněná přítomnost",
+    "description": "Dokážete se naplno ponořit do přítomného okamžiku a s nakažlivou lehkostí si vychutnat fyzickou chemii, dotek a tělesnou vitalitu. Nepotřebujete složité scénáře ani dlouhé přípravy — nejvíce vás těší upřímná, přímočará blízkost, ve které se střídá iniciativa přirozeně a bez napětí. Vaše otevřenost smyslovému potěšení vnáší do intimity slunečnou energii, spontánnost a radost ze života. Když ji doprovází otevřenost o hranicích a vzájemných představách, přináší čisté a oboustranně naplňující chvíle.",
+    "target": {
+      "drive": 82,
+      "dominance": 50,
+      "exploration": 28,
+      "affection": 20
+    },
+    "priorities": [
+      "Bezprostřední tělesná radost, vášeň a plné vnímání přítomného okamžiku",
+      "Přirozená, nenucená souhra bez zbytečné složitosti",
+      "Živá fyzická chemie a pravidelný prostor pro smyslové uvolnění",
+      "Upřímná a přímočará komunikace o vzájemných očekáváních a souhlasu"
+    ],
+    "challenges": [
+      {
+        "risk": "S emočněji zaměřeným protějškem se může lišit potřeba hlubokého citového ladění před samotným sblížením.",
+        "solution": "Věnujte vědomý čas rozhovoru, pozornosti a něze před i po intimní chvíli — podpoříte tak pocit bezpečí, aniž byste museli popírat svou spontánnost."
+      },
+      {
+        "risk": "Rychlý nástup vzrušení může občas vést k přehlédnutí jemných signálů, že druhý člověk potřebuje více času.",
+        "solution": "Zpomalte úvodní fázi sblížení a nechte protějšek určit okamžik, kdy je připravený přejít dál."
+      }
+    ]
+  },
+  {
+    "id": "odevzdany-dobrodruh",
+    "name": "Důvěřivý dobrodruh",
+    "subtitle": "Otevřená zvídavost, živá energie a radost z důvěrného odevzdání",
+    "description": "Vaše intimní prožívání spojuje vzrušující lehkost objevitele s hlubokým uvolněním, které přichází, když můžete předat kormidlo sebejistému a pozornému protějšku. Lákají vás čerstvé nápady, smyslové překvapení a dynamika, ve které se můžete naplno oddat přítomnému okamžiku a vnímat vlastní tělo. Otevřenost prožitkům pro vás znamená svobodu a radost z živé chemie. Právě proto, že se rádi pouštíte do nových vod, jsou pro vás jasně vyjednané hranice a spolehlivý souhlas tou nejcennější oporou.",
+    "target": {
+      "drive": 80,
+      "dominance": 18,
+      "exploration": 82,
+      "affection": 26
+    },
+    "priorities": [
+      "Bezpečný prostor, ve kterém lze s důvěrou předat kontrolu",
+      "Hravé objevování nových podnětů, rolí a smyslových zážitků",
+      "Intenzivní tělesná přítomnost a živá vzájemná chemie",
+      "Jasná pravidla, signály zastavení a plný respekt k vašim hranicím"
+    ],
+    "challenges": [
+      {
+        "risk": "Velká otevřenost novým zážitkům i odevzdání může bez jasné přípravy vést k překročení vlastní komfortní zóny.",
+        "solution": "Před každým novým experimentem jasně stanovte své hranice a jednoduché stop-slovo nebo gesto — skutečná důvěra stojí na jistotě, že můžete kdykoli zpomalit."
+      },
+      {
+        "risk": "V roli toho, kdo následuje, můžete někdy váhat vyslovit vlastní nápad nebo přání.",
+        "solution": "Sdílejte své inspirace předem v klidném rozhovoru; dobrý vůdčí protějšek ocení konkrétní mapu toho, co vám přináší radost."
+      },
+      {
+        "risk": "Po intenzivním prožitku může tělo i mysl potřebovat chvíli na klidné doznění.",
+        "solution": "Dopřejte si vědomý čas po sblížení — tiché spočinutí, vodu, dotek nebo krátké sdílení dojmů, které celý zážitek laskavě uzavře."
+      }
+    ]
+  },
+  {
+    "id": "vasnivy-oddany",
+    "name": "Vášnivý oddaný",
+    "subtitle": "Hluboká oddanost, živá vášeň a důvěrné odevzdání v lásce",
+    "description": "Prožíváte intimitu celým srdcem i tělem — jakmile cítíte opravdovou lásku a citové bezpečí, otevírá se ve vás silná, vřelá vášeň. Velké uvolnění vám přináší chvíle, kdy milovaný člověk sebejistě převezme iniciativu a provází vás známými, hluboce příjemnými doteky. Nepotřebujete hledat výstřední novinky, protože nejvyšší intenzitu pro vás vytváří právě blízkost, důvěra a oddanost. Vaše vřelost a schopnost plně se oddat prožitku dávají vztahu mimořádnou hloubku.",
+    "target": {
+      "drive": 78,
+      "dominance": 18,
+      "exploration": 26,
+      "affection": 80
+    },
+    "priorities": [
+      "Upřímné citové pouto, loajalita a pocit naprostého bezpečí",
+      "Možnost uvolnit se pod laskavým a sebejistým vedením protějšku",
+      "Živá, pravidelná vášeň prožívaná v důvěrně známých rituálech",
+      "Vnímavá něha a péče v každodenním životě i po intimní chvíli"
+    ],
+    "challenges": [
+      {
+        "risk": "Když je protějšek unavený nebo méně iniciativní, můžete snadno znejistět a brát si jeho útlum osobně.",
+        "solution": "Otevřeně se ptejte na aktuální rozpoložení a občas vyšlete jemný, hravý signál, že stojíte o blízkost — usnadníte tím druhému člověku vykročit."
+      },
+      {
+        "risk": "Hluboká oddanost může občas svádět k potlačování vlastních hranic jen proto, abyste potěšili partnera či partnerku.",
+        "solution": "Připomínejte si, že jasně vyslovené „dnes raději pomaleji“ nebo „tohle ne“ vztah neoslabuje, ale naopak posiluje jeho důvěru."
+      }
+    ]
+  },
+  {
+    "id": "nezny-romantik",
+    "name": "Něžný romantik",
+    "subtitle": "Hluboká něha, pomalé rozkvétání a citové bezpečí",
+    "description": "Intimita pro vás začíná mnohem dříve než prvním dotekem — v laskavém slově, pozorném naslouchání a klidné každodenní něze. Vaše touha rozkvétá pozvolna, bez spěchu, v chráněném soukromí, kde cítíte opravdovou lásku a hluboké přijetí. V blízkém kontaktu si ceníte jemnosti, předvídatelných rituálů a toho, když vás milovaný člověk s ohledem a klidem provází společným tempem. Vaše schopnost vnímat jemné emoční odstíny proměňuje blízkost v hluboce léčivý a srdečný zážitek.",
+    "target": {
+      "drive": 22,
+      "dominance": 28,
+      "exploration": 22,
+      "affection": 86
+    },
+    "priorities": [
+      "Hluboké citové bezpečí, laskavost a dlouhodobá důvěra",
+      "Pozvolné, nerušené tempo bez tlaku na výkon či spěch",
+      "Každodenní projevy něhy, objetí a emoční blízkosti",
+      "Důvěrně známé a autentické formy milování"
+    ],
+    "challenges": [
+      {
+        "risk": "V uspěchaném každodenním režimu nebo při stresu se vaše chuť na blízkost přirozeně uzavírá.",
+        "solution": "Vytvářejte si vědomé přechodové rituály — společnou večeři bez telefonů, klidnou hudbu nebo delší objetí, které pomohou mysli přepnout do bezpečného klidu."
+      },
+      {
+        "risk": "S protějškem s rychlejším rytmem touhy mohou vznikat rozdílné představy o délce naladění a frekvenci.",
+        "solution": "Vysvětlete, že pozvolný rytmus neznamená nedostatek náklonnosti, a domluvte si formy nesexuální fyzické blízkosti, které udrží vzájemnou hřejivost každý den."
+      },
+      {
+        "risk": "Někdy může být těžké říct si o jemnější tempo bez obavy ze zklamání druhého člověka.",
+        "solution": "Používejte pozitivní formulace toho, co vám pomáhá rozkvést — například „Když začneme pomalu a v klidu, dokážu si to s tebou naplno užít.“"
+      }
+    ]
+  },
+  {
+    "id": "klidny-strazce",
+    "name": "Klidný strážce",
+    "subtitle": "Rozvážné vedení, pevná důvěra a vyrovnaná hloubka",
+    "description": "Přinášíte do intimity vzácnou kombinaci klidné jistoty, rozvážné iniciativy a opravdové citové stálosti. Nepodléháte spěchu ani vnějšímu tlaku — když se rozhodnete pro blízkost, věnujete jí plnou pozornost, trpělivost a pevné, ohleduplné vedení. Hluboce si ceníte důvěry, spolehlivosti a známých společných rituálů, ve kterých nic nepůsobí strojeně. Vedle vás vzniká kotva klidu, kde mají hranice, vědomý souhlas i tichá blízkost skutečnou váhu.",
+    "target": {
+      "drive": 26,
+      "dominance": 82,
+      "exploration": 26,
+      "affection": 76
+    },
+    "priorities": [
+      "Pevná důvěra, věrnost a klidné citové zázemí",
+      "Rozvážná, pozorná iniciativa bez spěchu a chaosu",
+      "Kvalita a hloubka vybraných společných chvil nad pouhou kvantitou",
+      "Jasná, srozumitelná komunikace a pevně respektované hranice"
+    ],
+    "challenges": [
+      {
+        "risk": "Klidnější tempo a nižší potřeba slovních projevů mohou někdy na protějšek působit příliš zdrženlivě.",
+        "solution": "Sdílejte nahlas, co pro vás blízkost znamená a co na druhém člověku obdivujete — i pár upřímných vět dodá vašemu klidu hřejivou srozumitelnost."
+      },
+      {
+        "risk": "Silná preference osvědčených cest může časem přinést pocit předvídatelné rutiny.",
+        "solution": "Zkoušejte drobné, bezpečné obměny v rámci svého komfortu — jinou denní dobu, delší masáž nebo nový společný večer mimo běžné povinnosti."
+      }
+    ]
+  },
+  {
+    "id": "tichy-badatel",
+    "name": "Tichý badatel",
+    "subtitle": "Vnímavá zvídavost, bohatá fantazie a promyšlená blízkost",
+    "description": "Pod klidným a rozvážným povrchem ukrýváte mimořádně bohatý svět představivosti, smyslové zvídavosti a citové hloubky. Nepotřebujete každodenní spěch — mnohem více vás naplňují pečlivě naladěné, klidné okamžiky s člověkem, kterému naplno důvěřujete, kde můžete společně a bez tlaku zkoumat nové podněty či fantazie. Pružně dokážete přebírat iniciativu i následovat podle toho, co zrovna příběh chvíle přináší. Vaše promyšlená tvořivost dává intimitě hloubku, kterou nelze uspěchat.",
+    "target": {
+      "drive": 24,
+      "dominance": 50,
+      "exploration": 82,
+      "affection": 72
+    },
+    "priorities": [
+      "Nerušené soukromí a psychický klid jako brána k představivosti",
+      "Bezpečné citové pouto umožňující otevřeně sdílet neobvyklé nápady",
+      "Kvalitní, vědomě prožité objevitelské chvíle v klidném tempu",
+      "Vzájemný respekt, flexibilní role a promyšlený souhlas"
+    ],
+    "challenges": [
+      {
+        "risk": "Mnoho vašich tvůrčích představ zůstává jen v hlavě, protože čekáte na naprosto dokonalou chvíli.",
+        "solution": "Zkuste jednu drobnou myšlenku sdílet v obyčejném, klidném rozhovoru u čaje — bez tlaku, že se musí uskutečnit hned tentýž večer."
+      },
+      {
+        "risk": "Protějšek si může obtížněji sladit váš klidný rytmus s vaší vysokou zvídavostí.",
+        "solution": "Vysvětlete mu, že pro vás méně časté, ale vědomě připravené chvíle otevírají mnohem větší chuť objevovat než rychlá improvizace ve stresu."
+      },
+      {
+        "risk": "Nadměrné přemýšlení může někdy odvádět pozornost od bezprostředního tělesného prožitku.",
+        "solution": "Před začátkem si dopřejte pár minut vědomého dýchání a zaměření na jednoduché smyslové vjemy — teplo, dotek a hlas."
+      }
+    ]
+  },
+  {
+    "id": "klidny-estet",
+    "name": "Smyslový estét",
+    "subtitle": "Vytříbená atmosféra, klidné plynutí a rafinované objevování",
+    "description": "K intimitě přistupujete jako k vytříbenému smyslovému umění, ve kterém hrají hlavní roli atmosféra, detaily a klidné soustředění. Nepospícháte — potěšení čerpáte z promyšleného prostředí, neotřelých smyslových podnětů a svobody prožít přítomný okamžik bez těžkých nároků. Velmi dobře se uvolňujete, když druhý člověk s citem a elegancí vede společný rytmus a nechává vás naplno vnímat dotek, vůni i ticho. Spojení vybíravého klidu a tvořivé zvídavosti dělá z každé zvolené chvíle výjimečný zážitek.",
+    "target": {
+      "drive": 24,
+      "dominance": 24,
+      "exploration": 78,
+      "affection": 24
+    },
+    "priorities": [
+      "Kultivovaná atmosféra, klidné soukromí a pozornost k smyslovým detailům",
+      "Hravé a estetické objevování nových podnětů v pomalém tempu",
+      "Bezpečné uvolnění pod jemným a vnímavým vedením protějšku",
+      "Lehkost prožitku podpořená čistou dohodou o hranicích a očekáváních"
+    ],
+    "challenges": [
+      {
+        "risk": "Vysoká citlivost na prostředí a náladu může někdy ztížit naladění v běžných, méně připravených chvílích.",
+        "solution": "Pojmenujte 2–3 jednoduché prvky, které vám spolehlivě navodí pohodu (tlumené světlo, vůně, klidný čas bez rušení), a snadno je spolu zapojujte."
+      },
+      {
+        "risk": "Kombinace klidného rytmu a otevřenosti zážitkům může vyžadovat jasnější vysvětlení, co od setkání čekáte.",
+        "solution": "Komunikujte předem jak své hranice, tak přání ohledně pomalého tempa a stylu vedení — předejdete tak zbytečnému napětí."
+      }
+    ]
+  },
+  {
+    "id": "svobodny-pragmatik",
+    "name": "Klidný pragmatik",
+    "subtitle": "Přirozená lehkost, jasné hranice a vyrovnaná nezávislost",
+    "description": "V intimním životě oceňujete jednoduchost, přirozenost a svobodný nadhled. Blízkost pro vás představuje příjemnou a pohodovou součást života, kterou si užíváte ve vlastním klidném tempu — bez složitých her a bez přehnaných očekávání. Když nastane správná chvíle, dokážete jasně a sebejistě převzít iniciativu a opřít se o to, co dobře znáte a co spolehlivě funguje. Vaše pevné hranice, upřímnost a vyrovnaná nezávislost přinášejí do kontaktu osvěžující lehkost a srozumitelnost.",
+    "target": {
+      "drive": 26,
+      "dominance": 76,
+      "exploration": 30,
+      "affection": 22
+    },
+    "priorities": [
+      "Upřímnost, jasné hranice a přirozená lehkost bez zbytečných her",
+      "Klidný vlastní rytmus respektující osobní prostor a odpočinek",
+      "Přímá, sebejistá iniciativa a srozumitelná domluva",
+      "Osvědčené, nenucené formy fyzické blízkosti prožívané tady a teď"
+    ],
+    "challenges": [
+      {
+        "risk": "Váš věcný a nezávislý přístup si citlivější protějšek může občas vyložit jako chlad nebo menší zájem.",
+        "solution": "Dávejte vědomě najevo uznání a vřelost jednoduchými konkrétními gesty — krátké ocenění či pozorný dotek vyváží vaši přirozenou střídmost."
+      },
+      {
+        "risk": "S člověkem s vyšší potřebou intenzity nebo novosti může být nutné aktivně hledat společný průsečík.",
+        "solution": "Otevřeně sdílejte, jaký rytmus a styl vám přináší největší pohodu, a domluvte se na realistických kompromisech, které respektují hranice obou stran."
+      }
+    ]
+  }
+]

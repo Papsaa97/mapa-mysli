@@ -7,6 +7,7 @@ import {
 } from './components/exploration/ExplorationView';
 import { DisclaimerFooter } from './components/layout/DisclaimerFooter';
 import { Header } from './components/layout/Header';
+import { IntimacyView } from './components/intimacy/IntimacyView';
 import { PairView } from './components/pair/PairView';
 import { QuizView } from './components/quiz/QuizView';
 import { ReportView } from './components/report/ReportView';
@@ -34,7 +35,7 @@ import {
   type SharedProfile,
 } from './utils/share';
 
-type AppView = 'landing' | 'quiz' | 'report' | 'compare' | 'pair' | 'gate' | 'exploration';
+type AppView = 'landing' | 'quiz' | 'report' | 'compare' | 'pair' | 'gate' | 'exploration' | 'intimacy';
 
 function scrollToTop(): void {
   if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
@@ -270,7 +271,16 @@ export function App() {
     scrollToTop();
   }, []);
 
+  const handleOpenIntimacy = useCallback(() => {
+    setView('intimacy');
+    scrollToTop();
+  }, []);
+
   const renderMainContent = () => {
+    if (view === 'intimacy') {
+      return <IntimacyView onExit={handleNavigateHome} />;
+    }
+
     if (view === 'quiz' && quiz.isActive && quiz.currentQuestion !== null) {
       return (
         <QuizView
@@ -366,6 +376,7 @@ export function App() {
         onResumeExploration={handleStartExploration}
         onDiscardExploration={exploration.discard}
         onShowDemo={handleShowDemo}
+        onOpenIntimacy={handleOpenIntimacy}
         onResumeDraft={handleResumeDraft}
         onDiscardDraft={quiz.discardDraft}
         onOpenHistoryReport={handleOpenHistoryReport}
@@ -386,7 +397,7 @@ export function App() {
         onNavigateHome={handleNavigateHome}
       />
       <main className="flex-1">{renderMainContent()}</main>
-      {view === 'exploration' ? null : <DisclaimerFooter />}
+      {view === 'exploration' || view === 'intimacy' ? null : <DisclaimerFooter />}
     </div>
   );
 }
