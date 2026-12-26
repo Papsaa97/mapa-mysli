@@ -102,6 +102,34 @@ export function readSharedHash(hash: string): SharedProfile | null {
     : null;
 }
 
+const FRIEND_STORAGE_KEY = 'mapa-mysli:v1:friend';
+
+/**
+ * Odkazy uvnitř reportu přepisují část adresy za křížkem, proto si pozvánku
+ * pamatuje i záložka. Po jejím zavření zmizí.
+ */
+export function rememberFriend(friend: SharedProfile | null): void {
+  try {
+    if (friend === null) {
+      window.sessionStorage.removeItem(FRIEND_STORAGE_KEY);
+    } else {
+      window.sessionStorage.setItem(FRIEND_STORAGE_KEY, encodeSharedProfile(friend));
+    }
+  } catch {
+    // Bez úložiště pozvánka přežije jen do obnovení stránky.
+  }
+}
+
+export function recallFriend(): SharedProfile | null {
+  try {
+    return decodeSharedProfile(
+      window.sessionStorage.getItem(FRIEND_STORAGE_KEY) ?? '',
+    );
+  } catch {
+    return null;
+  }
+}
+
 export function loadShareName(): string {
   try {
     return cleanShareName(window.localStorage.getItem(NAME_STORAGE_KEY) ?? '');

@@ -69,6 +69,14 @@ test.describe('Krajina, portrét a porovnání', () => {
 
     await page.reload();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Vy a Horvi');
+
+    // Navigace v reportu přepíše adresu, pozvánka přesto musí vydržet.
+    await page.getByTestId('pair-back-btn').click();
+    await page.getByRole('button', { name: /^Otevřít výsledek/ }).first().click();
+    await page.getByRole('link', { name: 'Kontrasty' }).click();
+    await page.evaluate(() => document.fonts.ready);
+    await page.reload();
+    await expect(page.getByTestId('friend-banner')).toContainText('Horvi');
     runtimeMonitor.assertClean('tier6:pair');
   });
 
@@ -109,8 +117,11 @@ test.describe('Krajina, portrét a porovnání', () => {
     await page.goto('/');
     await page.evaluate(async () => {
       await navigator.serviceWorker.ready;
+      await document.fonts.ready;
     });
+    await page.waitForLoadState('networkidle');
     await page.reload();
+    await page.waitForLoadState('networkidle');
     await context.setOffline(true);
     await page.reload();
     await expect(page.getByTestId('start-quick-btn')).toBeVisible();

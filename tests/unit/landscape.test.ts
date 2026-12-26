@@ -237,6 +237,15 @@ describe('porovnání dvou lidí', () => {
     ).toBe(AXIS_IDS.length);
   });
 
+  it('u velkého rozdílu na stejné straně nepopisuje opačné povahy', () => {
+    const [honesty] = comparePair(vectorOf(50, { honesty: 95 }), vectorOf(50, { honesty: 62 }));
+    expect(honesty.relation).toBe('different');
+    expect(honesty.title).toBe('Stejný směr, jiná síla');
+    expect(honesty.text).toContain('Přímý a férový');
+    const [opposite] = comparePair(vectorOf(50, { honesty: 90 }), vectorOf(50, { honesty: 20 }));
+    expect(opposite.title).toBe('Přímost proti taktice');
+  });
+
   it('je symetrické', () => {
     const [a, b] = simulatePeople(2);
     const forward = comparePair(a, b).map(({ axisId, relation, title }) => ({ axisId, relation, title }));

@@ -157,6 +157,17 @@ export function comparePair(
     const gap = Math.abs(a - b);
     const texts = PAIR_TEXTS[axisId];
     const base = { axisId, first: a, second: b, gap };
+    if (gap >= DIFFERENT_GAP && (a - 50) * (b - 50) >= 0) {
+      // Oba na stejné straně: popis protikladných povah by tu neplatil.
+      const axis = AXIS_MAP[axisId];
+      const pole = a + b >= 100 ? axis.rightPole : axis.leftPole;
+      return {
+        ...base,
+        relation: 'different' as const,
+        title: 'Stejný směr, jiná síla',
+        text: `Oba máte blíž k pólu ${pole.label}, jeden z vás ale mnohem výrazněji. Co je pro jednoho samozřejmost, může být pro druhého už moc.`,
+      };
+    }
     if (gap >= DIFFERENT_GAP) {
       return { ...base, relation: 'different' as const, ...texts.different };
     }

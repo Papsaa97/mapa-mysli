@@ -12,7 +12,13 @@ import { useQuizSession } from './hooks/useQuizSession';
 import { useResultHistory } from './hooks/useResultHistory';
 import { useTheme } from './hooks/useTheme';
 import type { MindMapReport, TestMode } from './types/mindMap';
-import { hasSharedHash, readSharedHash, type SharedProfile } from './utils/share';
+import {
+  hasSharedHash,
+  readSharedHash,
+  recallFriend,
+  rememberFriend,
+  type SharedProfile,
+} from './utils/share';
 
 type AppView = 'landing' | 'quiz' | 'report' | 'compare' | 'pair';
 
@@ -31,7 +37,12 @@ function scrollToTop(): void {
 }
 
 function readInitialFriend(): SharedProfile | null {
-  return typeof window === 'undefined' ? null : readSharedHash(window.location.hash);
+  if (typeof window === 'undefined') {
+    return null;
+  }
+  return hasSharedHash(window.location.hash)
+    ? readSharedHash(window.location.hash)
+    : recallFriend();
 }
 
 function clearSharedHash(): void {
@@ -58,7 +69,7 @@ export function App() {
       readInitialFriend() === null,
   );
   const [view, setView] = useState<AppView>(() =>
-    friend === null ? 'landing' : 'pair',
+    friend !== null && hasSharedHash(window.location.hash) ? 'pair' : 'landing',
   );
   const [activeReport, setActiveReport] = useState<MindMapReport | null>(null);
   const [comparisonPair, setComparisonPair] = useState<
@@ -94,6 +105,10 @@ export function App() {
     onComplete: handleQuizComplete,
     keyboardEnabled: view === 'quiz',
   });
+
+  useEffect(() => {
+    rememberFriend(friend);
+  }, [friend]);
 
   // Odkaz od kamaráda otevřený v už běžící aplikaci.
   useEffect(() => {
