@@ -150,7 +150,7 @@ function IntimacyResult({
         </header>
       )}
 
-      {report.topics.length > 0 ? (
+      {report.topics.length + report.levels.length > 0 ? (
         <section className="space-y-8">
           <div className="max-w-[62ch] space-y-1">
             <h2 className="font-display text-3xl text-[var(--ink-primary)]">Co vám vyšlo</h2>
@@ -276,7 +276,8 @@ export interface IntimacyViewProps {
 
 /**
  * Část jen pro dospělé. Schválně nesahá na hlavní výsledek: má vlastní úložiště
- * a nic z ní se nedostane do odkazu, zálohy, tisku ani poslechu.
+ * a nic z ní se nedostane do odkazu, zálohy ani tisku a poslechu mapy.
+ * Vytisknout otevřenou stránku přes prohlížeč ale jde, to je na uživateli.
  */
 export function IntimacyView({ onExit }: IntimacyViewProps) {
   const [answers, setAnswers] = useState<IntimacyAnswers>(() => loadIntimacy() ?? {});

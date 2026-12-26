@@ -74,4 +74,18 @@ test.describe('Blízkost a intimita', () => {
     await expect(page.getByTestId('intimacy-result')).toContainText('odpovědí málo');
     await expect(page.getByTestId('intimacy-persona')).toHaveCount(0);
   });
+
+  test('zodpovězené téma se ukáže, i když je všechno ostatní přeskočené', async ({ page }) => {
+    await page.goto('/');
+    await page.getByTestId('open-intimacy-btn').click();
+    await page.getByTestId('intimacy-start').click();
+    for (let i = 1; i <= 62; i += 1) {
+      await expect(page.getByTestId('intimacy-counter')).toHaveText(`${i} z 62`);
+      const question = (await page.locator('#intimacy-question').textContent()) ?? '';
+      const isVoice = /co se mi líbí|něco nesedí|něco nepříjemné|O svých přáních/.test(question);
+      await page.getByTestId(isVoice ? 'intimacy-option-4' : 'intimacy-skip').click();
+    }
+    await expect(page.getByTestId('intimacy-level-voice')).toBeVisible();
+    await expect(page.getByTestId('intimacy-persona')).toHaveCount(0);
+  });
 });
