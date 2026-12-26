@@ -4,9 +4,11 @@ import {
   type AnswerMap,
   type AxisId,
   type AxisProfileVector,
+  type ExplorationResult,
   type MindMapReport,
 } from '../types/mindMap';
 import { matchArchetype } from './archetypes';
+import { explorationAxisValues, measureScale } from './exploration';
 import { createRandom, hashString } from './random';
 import { isValidLikertValue } from './scoring';
 
@@ -35,7 +37,13 @@ export interface ArchetypeStability {
 }
 
 export interface AnswerNote {
-  id: 'streak' | 'neutral' | 'contradiction' | 'agreement';
+  id:
+    | 'streak'
+    | 'neutral'
+    | 'contradiction'
+    | 'agreement'
+    | 'candour'
+    | 'rushed';
   text: string;
 }
 
@@ -46,9 +54,16 @@ export interface ReliabilitySummary {
   notes: AnswerNote[];
 }
 
-function effectiveValues(answers: AnswerMap, axisId: AxisId) {
-  const direct: number[] = [];
-  const reversed: number[] = [];
+function effectiveValues(
+  answers: AnswerMap,
+  axisId: AxisId,
+  exploration?: ExplorationResult,
+) {
+  const extra = exploration
+    ? explorationAxisValues(exploration, axisId)
+    : { direct: [], reversed: [] };
+  const direct: number[] = [...extra.direct];
+  const reversed: number[] = [...extra.reversed];
   for (const question of QUESTIONS) {
     if (question.axis !== axisId) {
       continue;
@@ -75,8 +90,9 @@ function mean(values: readonly number[]): number {
 export function estimateAxisPrecision(
   answers: AnswerMap,
   axisId: AxisId,
+  exploration?: ExplorationResult,
 ): AxisPrecision {
-  const { direct, reversed } = effectiveValues(answers, axisId);
+  const { direct, reversed } = effectiveValues(answers, axisId, exploration);
   const values = [...direct, ...reversed];
   if (values.length === 0) {
     return { axisId, standardError: 25, margin: 32 };
@@ -196,10 +212,32 @@ export function reviewAnswers(answers: AnswerMap): AnswerNote[] {
   return notes;
 }
 
+/** Kontrola druhé části: přikrášlování a proklikávání bez čtení. */
+export function reviewExploration(exploration: ExplorationResult): AnswerNote[] {
+  const notes: AnswerNote[] = [];
+  if (measureScale(exploration, 'candour') >= 80) {
+    notes.push({
+      id: 'candour',
+      text: 'Podle čtyř kontrolních otázek se možná vidíte v lepším světle, než je běžné. Skoro nikdo totiž nikdy nezávidí a pokaždé dodrží úplně všechno. Lichotivé části výsledku proto berte s rezervou.',
+    });
+  }
+  if (exploration.rushedCount >= 12) {
+    notes.push({
+      id: 'rushed',
+      text: `Na ${exploration.rushedCount} otázek jste odpověděli rychleji, než je jde přečíst. Výsledek tím ztrácí přesnost.`,
+    });
+  }
+  return notes;
+}
+
 export function summarizeReliability(report: MindMapReport): ReliabilitySummary {
   const axes = {} as Record<AxisId, AxisPrecision>;
   for (const axisId of AXIS_IDS) {
-    axes[axisId] = estimateAxisPrecision(report.answers, axisId);
+    axes[axisId] = estimateAxisPrecision(
+      report.answers,
+      axisId,
+      report.exploration,
+    );
   }
   const averageMargin = Math.round(
     mean(AXIS_IDS.map((axisId) => axes[axisId].margin)),
@@ -212,6 +250,9 @@ export function summarizeReliability(report: MindMapReport): ReliabilitySummary 
       axes,
       JSON.stringify(report.scoring.profileVector),
     ),
-    notes: reviewAnswers(report.answers),
+    notes: [
+      ...reviewAnswers(report.answers),
+      ...(report.exploration ? reviewExploration(report.exploration) : []),
+    ],
   };
 }

@@ -1,5 +1,6 @@
 import { QUESTIONS } from '../data/questions';
 import { buildMindMapReport, matchArchetype } from '../engine/archetypes';
+import { sanitizeExploration } from '../engine/exploration';
 import { isValidLikertValue } from '../engine/scoring';
 import {
   AXIS_IDS,
@@ -323,6 +324,7 @@ function sanitizeSavedRecord(raw: unknown): SavedReportRecord | null {
   }
 
   const label = sanitizeLabel(raw.label);
+  const exploration = sanitizeExploration(raw.exploration);
 
   return {
     id: raw.id.trim(),
@@ -333,6 +335,7 @@ function sanitizeSavedRecord(raw: unknown): SavedReportRecord | null {
     completedAtIso: raw.completedAtIso,
     ...(label !== undefined ? { label } : {}),
     answers: sanitizedAnswers,
+    ...(exploration ? { exploration } : {}),
     archetypeId: raw.archetypeId.trim(),
     archetypeName: raw.archetypeName.trim(),
     profileVector,
@@ -503,6 +506,7 @@ export function saveReportToHistory(
     completedAtIso,
     ...(sanitizedLabel !== undefined ? { label: sanitizedLabel } : {}),
     answers,
+    ...(report.exploration ? { exploration: report.exploration } : {}),
     archetypeId: report.synthesis.archetypeMatch.primary.id,
     archetypeName: report.synthesis.archetypeMatch.primary.name,
     profileVector,
@@ -557,6 +561,7 @@ export function reconstructReport(record: SavedReportRecord): MindMapReport {
     isDemo: Boolean(record.isDemo),
     id,
     completedAt,
+    exploration: sanitizeExploration(record.exploration),
   });
 }
 

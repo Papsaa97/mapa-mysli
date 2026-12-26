@@ -1,4 +1,5 @@
 import { AXIS_MAP, QUESTIONS, getQuestionsForMode } from '../data/questions';
+import { sanitizeExploration } from '../engine/exploration';
 import { PORTRAIT_DISCLAIMER, buildPortrait } from '../engine/portrait';
 import { buildMindMapReport } from '../engine/archetypes';
 import { isValidLikertValue } from '../engine/scoring';
@@ -409,7 +410,7 @@ export function exportReportToMarkdown(report: MindMapReport): string {
   });
 
   // Section 7: Personal portrait
-  const portrait = buildPortrait(report.scoring.profileVector);
+  const portrait = buildPortrait(report.scoring.profileVector, report.exploration);
   const listRanked = (items: readonly { name: string; percent: number }[]) =>
     items.map((item) => `${escapeMarkdownInline(item.name)} ${item.percent} %`).join(', ');
   lines.push('## 7. Osobní portrét');
@@ -424,6 +425,22 @@ export function exportReportToMarkdown(report: MindMapReport): string {
   lines.push(`- **Styl myšlení:** ${listRanked(portrait.thinking)}`);
   lines.push(`- **Co vás žene:** ${listRanked(portrait.drives)}`);
   lines.push(`- **V konfliktu:** ${listRanked(portrait.conflict)}`);
+  if (portrait.stress) {
+    lines.push(`- **Pod tlakem:** ${listRanked(portrait.stress)}`);
+  }
+  if (portrait.bonds) {
+    lines.push(
+      `- **V blízkých vztazích:** ${escapeMarkdownInline(portrait.bonds.title)}. ${escapeMarkdownInline(portrait.bonds.text)}`,
+    );
+  }
+  for (const finding of portrait.pictures) {
+    lines.push(
+      `- **Obrázky:** ${escapeMarkdownInline(finding.title)}. ${escapeMarkdownInline(finding.text)}`,
+    );
+  }
+  lines.push(
+    `- **Základ:** ${portrait.isMeasured ? 'změřeno přímými otázkami Velkého průzkumu' : 'odhad z osmi os'}`,
+  );
   lines.push(`- **Čtyřpísmenný typ:** ${portrait.fourLetter.code}`);
   lines.push('');
   for (const chapter of portrait.chapters) {
@@ -489,6 +506,7 @@ export function exportReportToJson(
     completedAtIso: report.completedAtIso,
     ...(sanitizedLabel !== undefined ? { label: sanitizedLabel } : {}),
     answers: cleanAnswers,
+    ...(report.exploration ? { exploration: report.exploration } : {}),
     archetypeId,
     archetypeName,
     profileVector: cloneProfileVector(report.scoring.profileVector),
@@ -681,6 +699,14 @@ export function parseImportedReportJson(rawJson: string): JsonImportResult {
     };
   }
 
+  const exploration = sanitizeExploration(parsed.exploration);
+  if (parsed.exploration !== undefined && !exploration) {
+    return {
+      ok: false,
+      error: 'Soubor obsahuje neúplné nebo neplatné odpovědi Velkého průzkumu.',
+    };
+  }
+
   // Always recompute via real scoring + archetype engine (tampered top-level and summary fields are completely ignored)
   const completedAt = new Date(parsed.completedAtIso);
   const report = buildMindMapReport(cleanAnswers, {
@@ -688,6 +714,7 @@ export function parseImportedReportJson(rawJson: string): JsonImportResult {
     isDemo,
     id: validatedId,
     completedAt,
+    exploration,
   });
 
   const record: SavedReportRecord = {
@@ -699,6 +726,7 @@ export function parseImportedReportJson(rawJson: string): JsonImportResult {
     completedAtIso: report.completedAtIso,
     ...(sanitizedLabel !== undefined ? { label: sanitizedLabel } : {}),
     answers: { ...report.answers },
+    ...(report.exploration ? { exploration: report.exploration } : {}),
     archetypeId: report.synthesis.archetypeMatch.primary.id,
     archetypeName: report.synthesis.archetypeMatch.primary.name,
     profileVector: cloneProfileVector(report.scoring.profileVector),

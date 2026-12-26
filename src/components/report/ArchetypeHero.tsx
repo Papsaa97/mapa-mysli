@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { AXIS_MAP } from '../../data/questions';
+import { buildPortrait, describeLeader } from '../../engine/portrait';
 import type { ReliabilitySummary } from '../../engine/reliability';
 import { findPeaks } from '../../engine/terrain';
 import type { AxisId, MindMapReport } from '../../types/mindMap';
@@ -51,6 +52,16 @@ export function ArchetypeHero({ report, reliability }: ArchetypeHeroProps) {
     () => findPeaks(report.scoring.profileVector),
     [report.scoring.profileVector],
   );
+  const portrait = useMemo(
+    () => buildPortrait(report.scoring.profileVector, report.exploration),
+    [report.exploration, report.scoring.profileVector],
+  );
+  const traits = [
+    { label: 'Temperament', value: portrait.temperament.headline },
+    { label: 'Styl myšlení', value: describeLeader(portrait.thinking).name },
+    { label: 'Co vás žene', value: describeLeader(portrait.drives).name },
+    { label: 'Čtyřpísmenný typ', value: portrait.fourLetter.code },
+  ];
   const [selectedAxis, setSelectedAxis] = useState<AxisId | null>(
     peaks[0]?.axisId ?? null,
   );
@@ -59,8 +70,9 @@ export function ArchetypeHero({ report, reliability }: ArchetypeHeroProps) {
   const selectedResult = selectedPeak
     ? report.scoring.axes.find((axis) => axis.axisId === selectedPeak.axisId)
     : undefined;
-  const modeLabel =
-    report.mode === 'quick'
+  const modeLabel = report.exploration
+    ? 'Velký průzkum'
+    : report.mode === 'quick'
       ? 'Rychlý profil (32\u00A0otázek)'
       : 'Hloubkový profil (64\u00A0otázek)';
 
@@ -130,6 +142,32 @@ export function ArchetypeHero({ report, reliability }: ArchetypeHeroProps) {
           <p className="text-xl leading-snug font-bold text-[var(--accent-primary)] break-words">
             {primary.subtitle}
           </p>
+          <div
+            data-testid="hero-traits"
+            className="border-y-2 border-[var(--ink-primary)] py-3"
+          >
+            <dl className="space-y-1.5">
+              {traits.map((trait) => (
+                <div
+                  key={trait.label}
+                  className="flex items-baseline justify-between gap-4"
+                >
+                  <dt className="shrink-0 text-sm text-[var(--ink-secondary)]">
+                    {trait.label}
+                  </dt>
+                  <dd className="text-right font-display text-xl leading-tight text-[var(--ink-primary)]">
+                    {trait.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <a
+              href="#sekce-portret"
+              className="no-print mt-2 inline-flex min-h-11 items-center font-bold text-[var(--accent-primary)] underline underline-offset-4"
+            >
+              Přečíst celý portrét
+            </a>
+          </div>
           <p className="leading-relaxed text-[var(--ink-secondary)] break-words">
             {primary.summary}
           </p>

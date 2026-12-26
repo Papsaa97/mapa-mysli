@@ -20,7 +20,13 @@ test.describe('Krajina, portrét a porovnání', () => {
     runtimeMonitor,
   }) => {
     await page.goto('/');
+    await expect(page.getByTestId('landing-findings')).toContainText('Sangvinik, cholerik');
     await page.getByTestId('show-demo-btn').click();
+    await expect(page.getByTestId('hero-traits')).toContainText('Temperament');
+    await expect(page.getByTestId('hero-traits').getByRole('link')).toHaveAttribute(
+      'href',
+      '#sekce-portret',
+    );
     const map = page.getByTestId('archetype-hero').getByTestId('terrain-map');
     await expect(map).toBeVisible();
     await expect

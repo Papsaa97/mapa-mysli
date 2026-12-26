@@ -95,7 +95,8 @@ function recordsEqual(a: SavedReportRecord, b: SavedReportRecord): boolean {
     a.completedAtIso !== b.completedAtIso ||
     a.label !== b.label ||
     a.archetypeId !== b.archetypeId ||
-    a.archetypeName !== b.archetypeName
+    a.archetypeName !== b.archetypeName ||
+    JSON.stringify(a.exploration) !== JSON.stringify(b.exploration)
   ) {
     return false;
   }

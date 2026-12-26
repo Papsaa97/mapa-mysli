@@ -72,7 +72,7 @@ describe('rozložení výsledků mezi lidmi', () => {
   });
 
   it('rozdělí temperamenty, styly myšlení, motivace i chování v konfliktu', () => {
-    const portraits = people.map(buildPortrait);
+    const portraits = people.map((vector) => buildPortrait(vector));
     const groups: [string[], number, number][] = [
       [portraits.map((p) => p.temperament.ranked[0].id), 4, 40],
       [portraits.map((p) => p.thinking[0].id), 5, 35],

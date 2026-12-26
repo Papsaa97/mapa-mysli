@@ -1,4 +1,4 @@
-import { buildPortrait } from './portrait';
+import { buildPortrait, describeLeader } from './portrait';
 import { AXIS_MAP } from '../data/questions';
 import {
   AXIS_IDS,
@@ -262,7 +262,10 @@ export function formatReportForTts(report: MindMapReport): TtsReportOutput {
   );
 
   // 2b. Osobní portrét
-  const portrait = buildPortrait(report.scoring.profileVector);
+  const portrait = buildPortrait(
+    report.scoring.profileVector,
+    report.exploration,
+  );
   pushParagraph(
     'tts-portrait',
     'portrait',
@@ -270,10 +273,19 @@ export function formatReportForTts(report: MindMapReport): TtsReportOutput {
     [
       `Temperament: ${ensureSentenceEnd(portrait.temperament.headline)}`,
       portrait.temperament.text,
-      `Styl myšlení: ${ensureSentenceEnd(portrait.thinking[0].name)}`,
-      portrait.thinking[0].text,
-      `Co vás žene: ${ensureSentenceEnd(portrait.drives[0].name)}`,
-      portrait.drives[0].text,
+      `Styl myšlení: ${ensureSentenceEnd(describeLeader(portrait.thinking).name)}`,
+      describeLeader(portrait.thinking).text,
+      `Co vás žene: ${ensureSentenceEnd(describeLeader(portrait.drives).name)}`,
+      describeLeader(portrait.drives).text,
+      ...(portrait.stress
+        ? [`Pod tlakem: ${ensureSentenceEnd(describeLeader(portrait.stress).name)}`, describeLeader(portrait.stress).text]
+        : []),
+      ...(portrait.bonds
+        ? [
+            `V blízkých vztazích: ${ensureSentenceEnd(portrait.bonds.title)}`,
+            portrait.bonds.text,
+          ]
+        : []),
       ...portrait.chapters.flatMap((chapter) => [
         ensureSentenceEnd(chapter.title),
         chapter.text,

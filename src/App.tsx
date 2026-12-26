@@ -1,17 +1,31 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CompareView } from './components/compare/CompareView';
 import { LandingView } from './components/landing/LandingView';
+import {
+  ExplorationGate,
+  ExplorationView,
+} from './components/exploration/ExplorationView';
 import { DisclaimerFooter } from './components/layout/DisclaimerFooter';
 import { Header } from './components/layout/Header';
 import { PairView } from './components/pair/PairView';
 import { QuizView } from './components/quiz/QuizView';
 import { ReportView } from './components/report/ReportView';
+import { getDemoExplorationAnswers } from './data/exploration';
 import { getDemoAnswers } from './data/questions';
 import { buildMindMapReport } from './engine/archetypes';
+import {
+  isExplorationWanted,
+  setExplorationWanted,
+  useExploration,
+} from './hooks/useExploration';
 import { useQuizSession } from './hooks/useQuizSession';
 import { useResultHistory } from './hooks/useResultHistory';
 import { useTheme } from './hooks/useTheme';
-import type { MindMapReport, TestMode } from './types/mindMap';
+import type {
+  ExplorationResult,
+  MindMapReport,
+  TestMode,
+} from './types/mindMap';
 import {
   hasSharedHash,
   readSharedHash,
@@ -20,7 +34,7 @@ import {
   type SharedProfile,
 } from './utils/share';
 
-type AppView = 'landing' | 'quiz' | 'report' | 'compare' | 'pair';
+type AppView = 'landing' | 'quiz' | 'report' | 'compare' | 'pair' | 'gate' | 'exploration';
 
 function scrollToTop(): void {
   if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
@@ -95,11 +109,39 @@ export function App() {
     (report: MindMapReport) => {
       addReport(report);
       setActiveReport(report);
-      setView('report');
+      const continues = isExplorationWanted();
+      setExplorationWanted(false);
+      setView(continues ? 'gate' : 'report');
       scrollToTop();
     },
     [addReport],
   );
+
+  const handleExplorationComplete = useCallback(
+    (reportId: string, result: ExplorationResult) => {
+      const base =
+        activeReport?.id === reportId ? activeReport : openSavedReport(reportId);
+      if (!base) {
+        setView('landing');
+        scrollToTop();
+        return;
+      }
+      const refined = buildMindMapReport(base.answers, {
+        mode: base.mode,
+        id: base.id,
+        completedAt: new Date(),
+        exploration: result,
+      });
+      const label = history.find((record) => record.id === reportId)?.label;
+      addReport(refined, label);
+      setActiveReport(refined);
+      setView('report');
+      scrollToTop();
+    },
+    [activeReport, addReport, history, openSavedReport],
+  );
+
+  const exploration = useExploration(handleExplorationComplete);
 
   const quiz = useQuizSession({
     onComplete: handleQuizComplete,
@@ -149,14 +191,31 @@ export function App() {
     clearSharedHash();
   }, []);
 
+  const handleStartExploration = useCallback(
+    (reportId: string) => {
+      const report =
+        activeReport?.id === reportId ? activeReport : openSavedReport(reportId);
+      if (!report) {
+        return;
+      }
+      setActiveReport(report);
+      exploration.start(reportId);
+      setView('exploration');
+      scrollToTop();
+    },
+    [activeReport, exploration, openSavedReport],
+  );
+
   const handleNavigateHome = useCallback(() => {
+    exploration.pause();
     quiz.exitQuiz();
     setView('landing');
     scrollToTop();
-  }, [quiz]);
+  }, [exploration, quiz]);
 
   const handleStartQuiz = useCallback(
-    (mode: TestMode) => {
+    (mode: TestMode, continuesWithExploration = false) => {
+      setExplorationWanted(continuesWithExploration);
       clearImportError();
       quiz.startQuiz(mode);
       setView('quiz');
@@ -177,6 +236,7 @@ export function App() {
     const demoReport = buildMindMapReport(getDemoAnswers('deep'), {
       mode: 'deep',
       isDemo: true,
+      exploration: { answers: getDemoExplorationAnswers(), rushedCount: 0 },
     });
     setActiveReport(demoReport);
     setView('report');
@@ -233,6 +293,24 @@ export function App() {
       );
     }
 
+    if (view === 'gate' && activeReport !== null) {
+      return (
+        <ExplorationGate
+          onContinue={() => handleStartExploration(activeReport.id)}
+          onShowResult={() => {
+            setView('report');
+            scrollToTop();
+          }}
+        />
+      );
+    }
+
+    if (view === 'exploration' && exploration.item !== null) {
+      return (
+        <ExplorationView exploration={exploration} onExit={handleNavigateHome} />
+      );
+    }
+
     if (view === 'report' && activeReport !== null) {
       return (
         <ReportView
@@ -240,6 +318,12 @@ export function App() {
           onNewTest={handleNavigateHome}
           friend={friend}
           onOpenFriend={handleOpenFriend}
+          onStartExploration={handleStartExploration}
+          explorationAnswered={
+            exploration.draft?.reportId === activeReport.id
+              ? Object.keys(exploration.draft.answers).length
+              : 0
+          }
         />
       );
     }
@@ -278,6 +362,9 @@ export function App() {
         onOpenFriend={handleOpenFriend}
         onDismissFriend={handleDismissFriend}
         onStartQuiz={handleStartQuiz}
+        explorationDraft={exploration.draft}
+        onResumeExploration={handleStartExploration}
+        onDiscardExploration={exploration.discard}
         onShowDemo={handleShowDemo}
         onResumeDraft={handleResumeDraft}
         onDiscardDraft={quiz.discardDraft}
@@ -299,7 +386,7 @@ export function App() {
         onNavigateHome={handleNavigateHome}
       />
       <main className="flex-1">{renderMainContent()}</main>
-      <DisclaimerFooter />
+      {view === 'exploration' ? null : <DisclaimerFooter />}
     </div>
   );
 }
