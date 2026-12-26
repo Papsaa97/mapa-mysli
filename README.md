@@ -24,6 +24,7 @@ Mapa Mysli převádí odpovědi na osm os (šest inspirovaných modelem HEXACO a
 - **Krajina:** každý z 16 pólů má na mapě pevné místo (`src/engine/terrain.ts`), výšku určují odpovědi. Dvě mapy se proto dají porovnat pouhým okem.
 - **Osobní portrét:** temperament, styl myšlení, motivace, chování v konfliktu, čtyřpísmenný typ a slovní popis (`src/engine/portrait.ts`). Bez Velkého průzkumu je dopočítaný z osmi os. Není to psychologický posudek.
 - **Velký průzkum:** navazuje na hloubkový nebo rychlý test dalšími 94 položkami (`src/data/exploration.ts`): přímé otázky, situace, volby ze dvou a obrázky. Portrét pak vychází z přímých odpovědí, ne z odhadu, a ve výsledku je u každé části vidět, co je změřené. Obrázky mají záměrně malou váhu.
+- **Blízkost a intimita (18+):** dobrovolná samostatná část o 62 položkách (`src/data/intimacy.ts`, `src/engine/intimacy.ts`). Vychází z otázek a person projektu intimni-hodnoty-persona, ale každý pól měří zvlášť. Má vlastní klíč v `localStorage`, tlačítko na smazání a nedostane se do odkazu, zálohy ani do tisku a poslechu mapy. Samotnou otevřenou stránku s výsledkem prohlížeč vytisknout umí.
 - **Porovnání dvou lidí:** odkaz nese osm čísel a přezdívku za znakem `#`, takže se nic neposílá na server (`src/utils/share.ts`).
 - **Spolehlivost:** rozpětí přesnosti u každé osy, odhad stability archetypu a upozornění na odpovědi ze setrvačnosti (`src/engine/reliability.ts`).
 - **Offline a na ploše:** po první návštěvě funguje bez připojení, dá se přidat na plochu telefonu.
