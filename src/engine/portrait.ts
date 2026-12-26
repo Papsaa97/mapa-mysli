@@ -2,7 +2,16 @@ import {
   AXIS_IDS,
   type AxisId,
   type AxisProfileVector,
+  type ExplorationResult,
 } from '../types/mindMap';
+import {
+  countDriveWins,
+  countScenarios,
+  measureLetter,
+  measureScale,
+  summarizePictures,
+} from './exploration';
+import type { DriveId } from '../data/exploration';
 
 /**
  * Osobní portrét převádí osm změřených os do známých typologií.
@@ -27,6 +36,7 @@ export interface TemperamentResult {
   ranked: RankedType<TemperamentId>[];
   headline: string;
   text: string;
+  isMeasured: boolean;
 }
 
 export interface LetterChoice {
@@ -51,11 +61,34 @@ export interface PortraitChapter {
   text: string;
 }
 
+export interface BondResult {
+  /** Jak moc člověk potřebuje ujištění, 0–100. */
+  reassurance: number;
+  /** Jak velký odstup si drží, 0–100. */
+  distance: number;
+  title: string;
+  text: string;
+}
+
+export interface PictureFinding {
+  id: 'celek' | 'slozitost';
+  title: string;
+  text: string;
+}
+
 export interface PersonalPortrait {
+  /** True, když typy vycházejí z přímých otázek Velkého průzkumu. */
+  isMeasured: boolean;
   temperament: TemperamentResult;
   thinking: RankedType[];
   drives: RankedType[];
   conflict: RankedType[];
+  /** Věty o tom, kde se skutečné volby rozešly s odhadem z povahy. */
+  surprises: Partial<Record<'thinking' | 'drives' | 'conflict', string>>;
+  driveDetail: string | null;
+  stress: RankedType[] | null;
+  bonds: BondResult | null;
+  pictures: PictureFinding[];
   fourLetter: FourLetterType;
   chapters: PortraitChapter[];
 }
@@ -251,10 +284,18 @@ function rankByWeights(
     .map(({ id, name, text, percent }) => ({ id, name, text, percent }));
 }
 
-function describeTemperament(vector: AxisProfileVector): TemperamentResult {
+function describeTemperament(
+  vector: AxisProfileVector,
+  exploration?: ExplorationResult,
+): TemperamentResult {
   const outward = clamp(vector.extraversion);
   // Model HEXACO dává vznětlivost do osy přívětivosti, ne mezi emoce.
-  const reactive = clamp(vector.emotionality * 0.6 + (100 - vector.agreeableness) * 0.4);
+  const estimated = vector.emotionality * 0.6 + (100 - vector.agreeableness) * 0.4;
+  const reactive = clamp(
+    exploration
+      ? measureScale(exploration, 'reactivity') * 0.75 + estimated * 0.25
+      : estimated,
+  );
   const e = sharpen(outward);
   const r = sharpen(reactive);
   const ids: TemperamentId[] = ['sangvinik', 'cholerik', 'flegmatik', 'melancholik'];
@@ -272,6 +313,7 @@ function describeTemperament(vector: AxisProfileVector): TemperamentResult {
   const hasClearSecond = second.percent >= 22 && first.percent - second.percent < 25;
 
   return {
+    isMeasured: exploration !== undefined,
     outward: Math.round(outward),
     reactive: Math.round(reactive),
     ranked,
@@ -328,19 +370,29 @@ const LETTER_TEXTS: Readonly<Record<string, string>> = {
   P: 'necháváte si otevřená vrátka',
 };
 
-function describeFourLetter(vector: AxisProfileVector): FourLetterType {
+function describeFourLetter(
+  vector: AxisProfileVector,
+  exploration?: ExplorationResult,
+): FourLetterType {
+  const blend = (estimated: number, scale: 'intuition' | 'feeling') =>
+    exploration ? measureLetter(exploration, scale) * 0.6 + estimated * 0.4 : estimated;
   const scales = [
     { score: vector.extraversion, high: ['E', 'navenek'], low: ['I', 'dovnitř'] },
     {
-      score: vector.openness * 0.6 + vector.cognitiveStyle * 0.4,
+      score: blend(
+        vector.openness * 0.6 + vector.cognitiveStyle * 0.4,
+        'intuition',
+      ),
       high: ['N', 'intuice'],
       low: ['S', 'smysly'],
     },
     {
-      score:
+      score: blend(
         vector.agreeableness * 0.4 +
-        vector.emotionality * 0.4 +
-        vector.cognitiveStyle * 0.2,
+          vector.emotionality * 0.4 +
+          vector.cognitiveStyle * 0.2,
+        'feeling',
+      ),
       high: ['F', 'cítění'],
       low: ['T', 'myšlení'],
     },
@@ -358,6 +410,140 @@ function describeFourLetter(vector: AxisProfileVector): FourLetterType {
     letters,
     text: `${letters.map((item) => LETTER_TEXTS[item.letter]).join(', ')}.`,
   };
+}
+
+const STRESS_STYLES: readonly { id: string; name: string; text: string }[] = [
+  {
+    id: 'utok',
+    name: 'Jít do protiútoku',
+    text: 'Napětí z vás jde ven, hlasitě a hned. Uleví se vám rychle, ostatním pomaleji. Než něco řeknete, zkuste vstát a projít se.',
+  },
+  {
+    id: 'kontrola',
+    name: 'Vzít to pevně do ruky',
+    text: 'Pod tlakem děláte seznamy a jedete podle nich. Funguje to, dokud jde věc ovlivnit. Když nejde, hlídejte si, ať se neudřete k ničemu.',
+  },
+  {
+    id: 'stazeni',
+    name: 'Stáhnout se do sebe',
+    text: 'Potřebujete klid a zavřené dveře. Blízcí to ale můžou brát jako odmítnutí. Stačí věta: teď potřebuju hodinu pro sebe.',
+  },
+  {
+    id: 'opora',
+    name: 'Hledat oporu',
+    text: 'Když to nahlas řeknete, uleví se vám. Umět si říct o pomoc je silná stránka. Vybírejte si ale lidi, kteří vás uklidní, ne rozjitří.',
+  },
+  {
+    id: 'unik',
+    name: 'Přepnout jinam',
+    text: 'Hlavu si vyčistíte sportem, zábavou nebo vtipem. Skvělé na krátkou vzdálenost, jen se k té nepříjemné věci pak opravdu vraťte.',
+  },
+];
+
+/** Pořadí: malá potřeba ujištění a blízko, malá a odstup, velká a blízko, velká a odstup. */
+const BOND_TEXTS: readonly { title: string; text: string }[] = [
+  {
+    title: 'Jistota v blízkosti',
+    text: 'Pustíte lidi k sobě a nebojíte se, že o ně přijdete. Umíte říct, co potřebujete, a druhému necháte prostor. Ne každý to tak má, proto si občas ověřte, že ten druhý nečeká na slovo ujištění.',
+  },
+  {
+    title: 'Vlastní pevnost',
+    text: 'Spoléháte hlavně na sebe a samota vám nevadí. O starostech mluvíte, až když jsou pryč. Blízcí se pak dozví pozdě, že jste je potřebovali. Zkuste jim jednu věc říct dřív, než ji vyřešíte.',
+  },
+  {
+    title: 'Blízkost jako kyslík',
+    text: 'Dáváte do vztahů hodně a citlivě vnímáte každou změnu tónu. Když se druhý odmlčí, hlava si domýšlí. Pomáhá zeptat se rovnou, místo abyste hledali znamení.',
+  },
+  {
+    title: 'Přitahuje i leká',
+    text: 'Toužíte po ujištění, ale když přijde někdo moc blízko, couvnete. Pro druhé to může být matoucí. Pomůže říct nahlas obojí: chci tě u sebe a zároveň potřebuju čas.',
+  },
+];
+
+function describeBonds(exploration: ExplorationResult): BondResult {
+  const reassurance = Math.round(measureScale(exploration, 'reassurance'));
+  const distance = Math.round(measureScale(exploration, 'distance'));
+  const index = (reassurance >= 50 ? 2 : 0) + (distance >= 50 ? 1 : 0);
+  const isMild = Math.abs(reassurance - 50) <= 8 && Math.abs(distance - 50) <= 8;
+  const { title, text } = BOND_TEXTS[index];
+  return {
+    reassurance,
+    distance,
+    title,
+    text: isMild ? `Držíte se blízko středu, takže jen náznakem: ${text}` : text,
+  };
+}
+
+function describePictures(exploration: ExplorationResult): PictureFinding[] {
+  const { wholeCount, triadCount, complexCount, figureCount } =
+    summarizePictures(exploration);
+  const third = (count: number, total: number) =>
+    count / total >= 2 / 3 ? 'high' : count / total <= 1 / 3 ? 'low' : 'middle';
+  const whole = third(wholeCount, triadCount);
+  const complex = third(complexCount, figureCount);
+  return [
+    {
+      id: 'celek',
+      title:
+        whole === 'high'
+          ? 'Nejdřív vidíte celek'
+          : whole === 'low'
+            ? 'Nejdřív vidíte detail'
+            : 'Přepínáte mezi celkem a detailem',
+      text: `Podle celkového tvaru jste vybírali ${wholeCount}krát z ${triadCount}. ${
+        whole === 'high'
+          ? 'Les vnímáte dřív než stromy.'
+          : whole === 'low'
+            ? 'Všimnete si, z čeho je věc složená, dřív než jejího obrysu.'
+            : 'Podle situace si všimnete obojího.'
+      }`,
+    },
+    {
+      id: 'slozitost',
+      title:
+        complex === 'high'
+          ? 'Láká vás složité a nepravidelné'
+          : complex === 'low'
+            ? 'Líbí se vám čisté a jednoduché'
+            : 'Vkus máte mezi řádem a chaosem',
+      text: `Složitější obrazec jste zvolili ${complexCount}krát z ${figureCount}. ${
+        complex === 'high'
+          ? 'Podobnou volbu častěji dělají lidé otevření novým věcem.'
+          : complex === 'low'
+            ? 'Podobnou volbu častěji dělají lidé, kteří mají rádi jasno a přehled.'
+            : 'Vyhraněný směr z toho nevyplývá.'
+      }`,
+    },
+  ];
+}
+
+/**
+ * Spojí skutečné volby s odhadem z povahy. Odhad má váhu `priorWeight` voleb,
+ * takže rozhoduje hlavně o pořadí tam, kde volby vyšly nastejno.
+ */
+function mergeCounts(
+  estimated: readonly RankedType[],
+  counts: Readonly<Record<string, number>>,
+  priorWeight: number,
+): RankedType[] {
+  const strengths = estimated.map(
+    (item) => (counts[item.id] ?? 0) + (item.percent / 100) * priorWeight,
+  );
+  const percents = toPercents(strengths);
+  return estimated
+    .map((item, index) => ({ ...item, percent: percents[index], strength: strengths[index] }))
+    .sort((a, b) => b.strength - a.strength)
+    .map(({ id, name, text, percent }) => ({ id, name, text, percent }));
+}
+
+function describeSurprise(
+  estimated: readonly RankedType[],
+  measured: readonly RankedType[],
+): string | undefined {
+  if (estimated[0].id === measured[0].id || measured[0].percent - measured[1].percent <= 12) {
+    return undefined;
+  }
+  return `Podle povahy by se u vás čekalo spíš „${estimated[0].name.toLocaleLowerCase('cs')}“. V konkrétních volbách ale vyhrává něco jiného.`;
 }
 
 interface ChapterRule {
@@ -427,35 +613,114 @@ const CHAPTERS: readonly ChapterRule[] = [
 ];
 
 function buildChapters(vector: AxisProfileVector): PortraitChapter[] {
+  let mildCount = 0;
   return CHAPTERS.map((chapter) => {
     const [first, second] = chapter.axes;
     const index = (vector[first] >= 50 ? 2 : 0) + (vector[second] >= 50 ? 1 : 0);
     const isMild =
       Math.abs(vector[first] - 50) <= 7 && Math.abs(vector[second] - 50) <= 7;
+    const caution =
+      mildCount === 0
+        ? 'Tady u vás nic výrazně nepřevládá, berte proto další řádky jen jako mírný sklon.'
+        : 'I tady jen mírný sklon.';
+    mildCount += isMild ? 1 : 0;
     return {
       id: chapter.id,
       title: chapter.title,
-      text: isMild
-        ? `Tady u vás nic výrazně nepřevládá, berte proto další řádky jen jako mírný sklon. ${chapter.texts[index]}`
-        : chapter.texts[index],
+      text: isMild ? `${caution} ${chapter.texts[index]}` : chapter.texts[index],
     };
   });
 }
 
-export function buildPortrait(vector: AxisProfileVector): PersonalPortrait {
+export function buildPortrait(
+  vector: AxisProfileVector,
+  exploration?: ExplorationResult,
+): PersonalPortrait {
   const clean = {} as AxisProfileVector;
   for (const axisId of AXIS_IDS) {
     const value = vector[axisId];
     clean[axisId] = Number.isFinite(value) ? clamp(value) : 50;
   }
-  return {
-    temperament: describeTemperament(clean),
+  const estimated = {
     thinking: rankByWeights(clean, THINKING_STYLES),
     drives: rankByWeights(clean, DRIVES),
     conflict: describeConflict(clean),
-    fourLetter: describeFourLetter(clean),
+  };
+  const shared = {
+    temperament: describeTemperament(clean, exploration),
+    fourLetter: describeFourLetter(clean, exploration),
     chapters: buildChapters(clean),
   };
+  if (!exploration) {
+    return {
+      ...shared,
+      ...estimated,
+      isMeasured: false,
+      surprises: {},
+      driveDetail: null,
+      stress: null,
+      bonds: null,
+      pictures: [],
+    };
+  }
+
+  const wins = countDriveWins(exploration);
+  const measured = {
+    thinking: mergeCounts(
+      estimated.thinking,
+      countScenarios(exploration, 'thinking'),
+      1.5,
+    ),
+    drives: mergeCounts(estimated.drives, wins, 2),
+    conflict: mergeCounts(
+      estimated.conflict,
+      countScenarios(exploration, 'conflict'),
+      1.5,
+    ),
+  };
+  const stressCounts = countScenarios(exploration, 'stress');
+  const stressPercents = toPercents(STRESS_STYLES.map((style) => stressCounts[style.id]));
+  const byWins = [...DRIVES].sort((a, b) => wins[b.id as DriveId] - wins[a.id as DriveId]);
+  const most = byWins[0];
+  const least = byWins[byWins.length - 1];
+
+  return {
+    ...shared,
+    // Chování pod tlakem je tu změřené, odhadnutá kapitola by si s ním mohla odporovat.
+    chapters: shared.chapters.filter((chapter) => chapter.id !== 'tlak'),
+    ...measured,
+    isMeasured: true,
+    surprises: {
+      thinking: describeSurprise(estimated.thinking, measured.thinking),
+      drives: describeSurprise(estimated.drives, measured.drives),
+      conflict: describeSurprise(estimated.conflict, measured.conflict),
+    },
+    driveDetail: `Každá motivace se utkala s pěti ostatními. Nejčastěji vyhrálo „${most.name.toLocaleLowerCase('cs')}“ (${wins[most.id as DriveId]}krát), nejméně „${least.name.toLocaleLowerCase('cs')}“ (${wins[least.id as DriveId]}krát).`,
+    stress: STRESS_STYLES.map((style, index) => ({ ...style, percent: stressPercents[index] }))
+      .sort((a, b) => b.percent - a.percent),
+    bonds: describeBonds(exploration),
+    pictures: describePictures(exploration),
+  };
+}
+
+export interface LeadingType {
+  name: string;
+  text: string;
+  isMixed: boolean;
+}
+
+/** Vedoucí typ. Když se na špici dělí tři a víc, žádného vítěze netvrdí. */
+export function describeLeader(items: readonly RankedType[]): LeadingType {
+  const [first] = items;
+  const tied = items.filter((item) => first.percent - item.percent <= 2);
+  if (tied.length >= 3) {
+    return {
+      name: 'Podle situace',
+      text: 'Žádná možnost u vás zřetelně nevede. Pokaždé sáhnete po jiné, podle toho, co se zrovna děje.',
+      isMixed: true,
+    };
+  }
+  return { name: first.name, text: first.text, isMixed: false };
 }
 
 export const PORTRAIT_DISCLAIMER =

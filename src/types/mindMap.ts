@@ -60,6 +60,14 @@ export interface Question {
 export type AnswerMap = Record<string, LikertValue>;
 export type AxisProfileVector = Record<AxisId, number>;
 
+/** Dokončená druhá část testu (Velký průzkum). */
+export interface ExplorationResult {
+  /** Škála 1–5, volba ze dvou 0–1, situace 0–4 podle druhu otázky. */
+  answers: Record<string, number>;
+  /** Kolik odpovědí přišlo rychleji, než jde otázku přečíst. */
+  rushedCount: number;
+}
+
 export interface AxisScoreResult {
   axisId: AxisId;
   score: number;              // 0..100 integer matching AxisDefinition.highScorePole
@@ -147,6 +155,7 @@ export interface MindMapReport {
   isDemo: boolean;
   completedAtIso: string;
   answers: AnswerMap;
+  exploration?: ExplorationResult;
   scoring: ScoringSummary;
   synthesis: ProfileSynthesis;
 }
@@ -180,6 +189,7 @@ export interface SavedReportRecord {
   completedAtIso: string;
   label?: string;
   answers: AnswerMap;
+  exploration?: ExplorationResult;
   archetypeId: string;
   archetypeName: string;
   profileVector: AxisProfileVector;

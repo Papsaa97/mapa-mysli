@@ -152,7 +152,7 @@ export async function renderMapPoster(
   ctx.font = `700 34px ${body}`;
   ctx.fillStyle = '#1D6038';
   ctx.fillText(
-    `Temperament: ${buildPortrait(report.scoring.profileVector).temperament.headline.toLocaleLowerCase('cs')}`,
+    `Temperament: ${buildPortrait(report.scoring.profileVector, report.exploration).temperament.headline.toLocaleLowerCase('cs')}`,
     MARGIN,
     y + 22,
     mapWidth,

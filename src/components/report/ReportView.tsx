@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { EXPLORATION_ITEM_COUNT, EXPLORATION_MINUTES } from '../../data/exploration';
 import { ArrowUp } from 'lucide-react';
 import { summarizeReliability } from '../../engine/reliability';
 import type { MindMapReport } from '../../types/mindMap';
@@ -20,6 +21,9 @@ export interface ReportViewProps {
   onNewTest: () => void;
   friend?: SharedProfile | null;
   onOpenFriend?: () => void;
+  onStartExploration?: (reportId: string) => void;
+  /** Kolik otázek druhé části už má tento výsledek rozpracovaných. */
+  explorationAnswered?: number;
 }
 
 const REPORT_NAV_ITEMS = [
@@ -39,6 +43,8 @@ export function ReportView({
   onNewTest,
   friend = null,
   onOpenFriend,
+  onStartExploration,
+  explorationAnswered = 0,
 }: ReportViewProps) {
   const reliability = useMemo(() => summarizeReliability(report), [report]);
 
@@ -86,6 +92,37 @@ export function ReportView({
         </ul>
       </nav>
 
+      {!report.isDemo && !report.exploration && onStartExploration ? (
+        <section
+          data-testid="exploration-offer"
+          aria-labelledby="exploration-offer-heading"
+          className="no-print border-l-8 border-[var(--trail-red)] bg-[var(--bg-surface)] p-5 sm:p-7"
+        >
+          <h2
+            id="exploration-offer-heading"
+            className="font-display text-3xl leading-none text-[var(--ink-primary)]"
+          >
+            Zpřesněte si portrét
+          </h2>
+          <p className="mt-2 max-w-[60ch] leading-snug text-[var(--ink-secondary)]">
+            Temperament, motivace a chování v konfliktu jsou zatím jen odhad.
+            Druhá část se na ně zeptá přímo a přidá stres, blízké vztahy a
+            obrázky. {EXPLORATION_ITEM_COUNT} otázek, asi {EXPLORATION_MINUTES}
+            {'\u00A0'}minut.
+          </p>
+          <button
+            type="button"
+            data-testid="exploration-start"
+            onClick={() => onStartExploration(report.id)}
+            className="mt-4 inline-flex min-h-12 items-center rounded-lg bg-[var(--accent-primary)] px-6 font-bold text-[var(--accent-on-primary)] hover:bg-[var(--accent-primary-hover)]"
+          >
+            {explorationAnswered > 0
+              ? `Pokračovat (${explorationAnswered} z ${EXPLORATION_ITEM_COUNT})`
+              : 'Spustit druhou část'}
+          </button>
+        </section>
+      ) : null}
+
       <PortraitSection report={report} />
 
       {report.isDemo ? null : (
@@ -109,7 +146,11 @@ export function ReportView({
 
       <AudioReportPlayer report={report} />
 
-      <ReliabilitySection reliability={reliability} mode={report.mode} />
+      <ReliabilitySection
+        reliability={reliability}
+        mode={report.mode}
+        isExplored={report.exploration !== undefined}
+      />
 
       <ExportToolbar report={report} onNewTest={onNewTest} />
 

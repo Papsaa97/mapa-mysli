@@ -1,4 +1,5 @@
 import { getQuestionsForMode } from '../data/questions';
+import { refineScoring } from './exploration';
 import { isValidLikertValue, scoreAssessment } from './scoring';
 import {
   AXIS_IDS,
@@ -11,6 +12,7 @@ import {
   type ChallengeItem,
   type ContrastInsight,
   type ContrastKind,
+  type ExplorationResult,
   type MindMapReport,
   type ProfileSynthesis,
   type StrengthItem,
@@ -2283,6 +2285,7 @@ export function buildMindMapReport(
     isDemo?: boolean;
     id?: string;
     completedAt?: Date;
+    exploration?: ExplorationResult;
   },
 ): MindMapReport {
   const mode: TestMode = options?.mode === 'quick' ? 'quick' : 'deep';
@@ -2315,7 +2318,11 @@ export function buildMindMapReport(
       ? options.id.trim()
       : generateReportId();
 
-  const scoring = scoreAssessment(sanitizedAnswers, mode);
+  const exploration = options?.exploration;
+  const baseScoring = scoreAssessment(sanitizedAnswers, mode);
+  const scoring = exploration
+    ? refineScoring(baseScoring, exploration)
+    : baseScoring;
   const synthesis = synthesizeProfile(scoring.profileVector);
 
   return {
@@ -2324,6 +2331,7 @@ export function buildMindMapReport(
     isDemo,
     completedAtIso: completedAtDate.toISOString(),
     answers: sanitizedAnswers,
+    ...(exploration ? { exploration } : {}),
     scoring,
     synthesis,
   };

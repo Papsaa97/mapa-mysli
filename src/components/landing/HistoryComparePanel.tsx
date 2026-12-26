@@ -139,7 +139,11 @@ export function HistoryComparePanel({
             {history.map((item) => {
               const isSelected = selectedIds.includes(item.id);
               const modeLabel =
-                item.mode === 'quick' ? 'Rychlý profil' : 'Hloubkový profil';
+                item.exploration
+                  ? 'Velký průzkum'
+                  : item.mode === 'quick'
+                    ? 'Rychlý profil'
+                    : 'Hloubkový profil';
 
               return (
                 <li

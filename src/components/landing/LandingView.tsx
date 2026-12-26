@@ -1,5 +1,7 @@
 import type { CSSProperties } from 'react';
-import { AXES } from '../../data/questions';
+import { EXPLORATION_ITEM_COUNT } from '../../data/exploration';
+import { AXES, QUESTIONS } from '../../data/questions';
+import type { ExplorationDraft } from '../../hooks/useExploration';
 import type {
   QuizDraft,
   SavedReportRecord,
@@ -19,7 +21,10 @@ export interface LandingViewProps {
   importError: string | null;
   friend?: SharedProfile | null;
   brokenLink?: boolean;
-  onStartQuiz: (mode: TestMode) => void;
+  explorationDraft?: ExplorationDraft | null;
+  onStartQuiz: (mode: TestMode, continuesWithExploration?: boolean) => void;
+  onResumeExploration?: (reportId: string) => void;
+  onDiscardExploration?: () => void;
   onShowDemo: () => void;
   onResumeDraft: () => void;
   onDiscardDraft: () => void;
@@ -48,6 +53,25 @@ const LEGEND = [
     key: 'trail',
     title: 'Červená značka',
     text: 'Hřebenovka přes vaše nejvyšší vrcholy. Po ní se vám jde nejsnáz.',
+  },
+] as const;
+
+const FINDINGS = [
+  {
+    title: 'Temperament',
+    text: 'Sangvinik, cholerik, flegmatik, nebo melancholik. Uvidíte i to, co se ve vás míchá.',
+  },
+  {
+    title: 'Styl myšlení',
+    text: 'Pragmatik, analytik, realista, idealista, nebo syntetik.',
+  },
+  {
+    title: 'Co vás žene a jak se hádáte',
+    text: 'Jistota, svoboda, blízcí lidé? Co uděláte v konfliktu a kam utečete před stresem.',
+  },
+  {
+    title: 'Osobní portrét',
+    text: 'Slovní popis, jak se rozhodujete, pracujete, působíte na lidi a jaký je to s vámi zblízka.',
   },
 ] as const;
 
@@ -123,7 +147,10 @@ export function LandingView({
   importError,
   friend = null,
   brokenLink = false,
+  explorationDraft = null,
   onStartQuiz,
+  onResumeExploration,
+  onDiscardExploration,
   onShowDemo,
   onResumeDraft,
   onDiscardDraft,
@@ -138,6 +165,13 @@ export function LandingView({
 }: LandingViewProps) {
   const hasResumableDraft =
     draft !== null && Object.keys(draft.answers).length > 0;
+  const explorationAnswered = explorationDraft
+    ? Object.keys(explorationDraft.answers).length
+    : 0;
+  const canResumeExploration =
+    explorationDraft !== null &&
+    explorationAnswered > 0 &&
+    history.some((record) => record.id === explorationDraft.reportId);
 
   return (
     <div className="mx-auto w-full max-w-5xl space-y-14 px-4 py-7 sm:space-y-20 sm:px-6 sm:py-12">
@@ -175,6 +209,38 @@ export function LandingView({
             />
           ) : null}
 
+          {canResumeExploration && explorationDraft && onResumeExploration ? (
+            <section
+              data-testid="exploration-resume"
+              aria-label="Rozpracovaný Velký průzkum"
+              className="border-l-8 border-[var(--trail-red)] bg-[var(--bg-surface)] p-4"
+            >
+              <p className="font-display text-xl text-[var(--ink-primary)]">
+                Máte rozdělaný Velký průzkum
+              </p>
+              <p className="mt-0.5 text-sm text-[var(--ink-secondary)] tabular-nums">
+                Z druhé části hotovo {explorationAnswered} z {EXPLORATION_ITEM_COUNT}
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  data-testid="exploration-resume-btn"
+                  onClick={() => onResumeExploration(explorationDraft.reportId)}
+                  className="inline-flex min-h-11 items-center rounded-lg bg-[var(--accent-primary)] px-4 text-sm font-bold text-[var(--accent-on-primary)] hover:bg-[var(--accent-primary-hover)]"
+                >
+                  Pokračovat
+                </button>
+                <button
+                  type="button"
+                  onClick={onDiscardExploration}
+                  className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-bold text-[var(--ink-secondary)] hover:text-[var(--danger)]"
+                >
+                  Zahodit
+                </button>
+              </div>
+            </section>
+          ) : null}
+
           <div role="group" aria-label="Kudy se vydat" className="signpost space-y-2.5">
             <Signboard
               testId="start-quick-btn"
@@ -186,11 +252,19 @@ export function LandingView({
             />
             <Signboard
               testId="start-deep-btn"
-              mark="var(--trail-red)"
+              mark="var(--trail-blue)"
               title="Hloubkový profil"
               detail={'64\u00A0otázek, přesnější mapa'}
               time={'10\u00A0min'}
               onClick={() => onStartQuiz('deep')}
+            />
+            <Signboard
+              testId="start-full-btn"
+              mark="var(--trail-red)"
+              title="Velký průzkum"
+              detail={`${QUESTIONS.length + EXPLORATION_ITEM_COUNT}\u00A0otázek a obrázků, nejpřesnější portrét`}
+              time={'25\u00A0min'}
+              onClick={() => onStartQuiz('deep', true)}
             />
             <Signboard
               testId="show-demo-btn"
@@ -207,6 +281,27 @@ export function LandingView({
         </div>
 
         <HeroMap />
+      </section>
+
+      <section
+        aria-labelledby="findings-heading"
+        data-testid="landing-findings"
+        className="space-y-5"
+      >
+        <h2
+          id="findings-heading"
+          className="font-display text-3xl text-[var(--ink-primary)] sm:text-4xl"
+        >
+          Co se o sobě dozvíte
+        </h2>
+        <ul className="grid gap-5 sm:grid-cols-2 sm:gap-x-12">
+          {FINDINGS.map((item) => (
+            <li key={item.title} className="border-t-4 border-[var(--accent-primary)] pt-3">
+              <h3 className="font-display text-xl text-[var(--ink-primary)]">{item.title}</h3>
+              <p className="mt-0.5 leading-snug text-[var(--ink-secondary)]">{item.text}</p>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section aria-labelledby="legend-heading" className="space-y-5">

@@ -4,9 +4,14 @@ import type { TestMode } from '../../types/mindMap';
 export interface ReliabilitySectionProps {
   reliability: ReliabilitySummary;
   mode: TestMode;
+  isExplored?: boolean;
 }
 
-export function ReliabilitySection({ reliability, mode }: ReliabilitySectionProps) {
+export function ReliabilitySection({
+  reliability,
+  mode,
+  isExplored = false,
+}: ReliabilitySectionProps) {
   return (
     <section
       id="sekce-spolehlivost"
@@ -25,7 +30,10 @@ export function ReliabilitySection({ reliability, mode }: ReliabilitySectionProp
           Každé číslo berte s rezervou zhruba {reliability.averageMargin}
           {'\u00A0'}bodů na obě strany. Vychází z počtu otázek a z toho, jak
           jednotně jste na nich odpovídali.
-          {mode === 'quick'
+          {isExplored
+            ? ' Druhá část rozpětí zúžila a přidala kontrolu pravdivosti.'
+            : ''}
+          {mode === 'quick' && !isExplored
             ? ' Hloubkový profil má otázek dvakrát tolik, proto je přesnější.'
             : ''}
         </p>

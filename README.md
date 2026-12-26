@@ -22,7 +22,8 @@ Mapa Mysli převádí odpovědi na osm os (šest inspirovaných modelem HEXACO a
 - **Psychometrické skórování:** 5bodová Likertova škála s vyváženým podílem přímých a reverzně skórovaných položek, normalizace na 0–100 % a zařazení do pásem **Nízké** (0–39 %), **Vyvážené** (40–60 %) a **Vysoké** (61–100 %).
 - **Výstupní report a nástroje:** syntetizovaný český archetyp (12+ archetypů), radarový graf a bipolární lišty, hloubkový rozbor všech os bez skrytých karuselů, detektor vnitřních kontrastů a synergií, silné stránky i výzvy s praktickými řešeními, vestavěný audio report přes Web Speech API (`cs-CZ`), čistý tisk do PDF (`@media print`) a export/import do Markdownu i JSONu.
 - **Krajina:** každý z 16 pólů má na mapě pevné místo (`src/engine/terrain.ts`), výšku určují odpovědi. Dvě mapy se proto dají porovnat pouhým okem.
-- **Osobní portrét:** temperament, styl myšlení, motivace, chování v konfliktu, čtyřpísmenný typ a slovní popis (`src/engine/portrait.ts`). Vše dopočítané z osmi os, bez dalších otázek. Není to psychologický posudek.
+- **Osobní portrét:** temperament, styl myšlení, motivace, chování v konfliktu, čtyřpísmenný typ a slovní popis (`src/engine/portrait.ts`). Bez Velkého průzkumu je dopočítaný z osmi os. Není to psychologický posudek.
+- **Velký průzkum:** navazuje na hloubkový nebo rychlý test dalšími 94 položkami (`src/data/exploration.ts`): přímé otázky, situace, volby ze dvou a obrázky. Portrét pak vychází z přímých odpovědí, ne z odhadu, a ve výsledku je u každé části vidět, co je změřené. Obrázky mají záměrně malou váhu.
 - **Porovnání dvou lidí:** odkaz nese osm čísel a přezdívku za znakem `#`, takže se nic neposílá na server (`src/utils/share.ts`).
 - **Spolehlivost:** rozpětí přesnosti u každé osy, odhad stability archetypu a upozornění na odpovědi ze setrvačnosti (`src/engine/reliability.ts`).
 - **Offline a na ploše:** po první návštěvě funguje bez připojení, dá se přidat na plochu telefonu.
