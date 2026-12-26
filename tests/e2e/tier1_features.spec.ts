@@ -319,9 +319,14 @@ test.describe('Tier 1 — Core User-Facing Features (Isolated Happy Paths)', () 
     ).toBe(true);
     expect(firstUtterance.voiceLang).not.toBe('en-US');
 
-    // Pause -> paused === true
+    // Pause -> paused === true; Android neumí pauzu, tam se řeč zruší a pak
+    // začne znovu od rozečteného odstavce
+    const isAndroid = await page.evaluate(() => /android/i.test(navigator.userAgent));
     await page.getByTestId('tts-pause-btn').click();
-    await expect.poll(() => getTtsMockState(page)).toMatchObject({ paused: true });
+    await expect
+      .poll(() => getTtsMockState(page))
+      .toMatchObject(isAndroid ? { speaking: false } : { paused: true });
+    await expect(page.getByTestId('tts-paragraph-0')).toHaveAttribute('data-speaking', 'true');
 
     // Resume -> paused === false
     const playBtn = page.getByTestId('tts-play-btn');
@@ -372,7 +377,7 @@ test.describe('Tier 1 — Core User-Facing Features (Isolated Happy Paths)', () 
 
     // Copy clean spoken text for TTS (verify exact contracted Czech label)
     const copyBtn = page.getByTestId('tts-copy-btn');
-    await expect(copyBtn).toContainText('Zkopírovat čistý text pro TTS');
+    await expect(copyBtn).toContainText('Zkopírovat text');
     await copyBtn.click();
     await expect(page.getByTestId('tts-copy-feedback')).toBeVisible();
     await expect.poll(() => getCopiedClipboardText(page)).not.toBeNull();

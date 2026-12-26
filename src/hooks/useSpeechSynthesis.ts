@@ -13,6 +13,8 @@ export interface UseSpeechSynthesisReturn {
   canSpeak: boolean;
   selectedVoice: SpeechSynthesisVoice | null;
   status: TtsStatus;
+  /** Přehrávání běží, ale zařízení dosud neohlásilo žádný zvuk. */
+  seemsSilent: boolean;
   activeParagraphIndex: number | null;
   rate: TtsRate;
   play: () => void;
@@ -21,6 +23,14 @@ export interface UseSpeechSynthesisReturn {
   togglePause: () => void;
   stop: () => void;
   setRate: (nextRate: TtsRate) => void;
+}
+
+const VOICE_RETRY_DELAYS_MS = [250, 800, 2000, 4000];
+const SILENCE_TIMEOUT_MS = 3000;
+
+/** Android neumí řeč pozastavit: `pause()` ji ukončí a `resume()` mlčí. */
+function pauseEndsSpeech(): boolean {
+  return typeof navigator !== 'undefined' && /android/i.test(navigator.userAgent ?? '');
 }
 
 const CZECH_NAME_PATTERN = /czech|češtin|česk/i;
@@ -122,6 +132,7 @@ export function useSpeechSynthesis(
     number | null
   >(null);
   const [rate, setRateState] = useState<TtsRate>(1);
+  const [seemsSilent, setSeemsSilent] = useState(false);
 
   const selectedVoice = useMemo(() => selectBestCzechVoice(voices), [voices]);
   const hasVoices = voices.length > 0;
@@ -142,6 +153,17 @@ export function useSpeechSynthesis(
   const activeIndexRef = useRef<number | null>(null);
   const rateRef = useRef<TtsRate>(1);
   const rateChangedWhilePausedRef = useRef<boolean>(false);
+  // Chrome jinak rozečtenou promluvu uklidí z paměti a nikdy neohlásí konec.
+  const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
+  const silenceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const clearSilenceTimer = useCallback(() => {
+    if (silenceTimerRef.current !== null) {
+      clearTimeout(silenceTimerRef.current);
+      silenceTimerRef.current = null;
+    }
+    setSeemsSilent(false);
+  }, []);
 
   const paragraphsKey = useMemo(
     () =>
@@ -205,13 +227,32 @@ export function useSpeechSynthesis(
     return undefined;
   }, []);
 
+  // Některé prohlížeče seznam hlasů naplní až po chvíli a událost nepošlou.
+  useEffect(() => {
+    if (hasVoices) {
+      return undefined;
+    }
+    const timers = VOICE_RETRY_DELAYS_MS.map((delay) =>
+      setTimeout(() => {
+        const synth = getSpeechSynthesis();
+        const found = synth ? readVoices(synth) : [];
+        if (found.length > 0) {
+          setVoices(found);
+        }
+      }, delay),
+    );
+    return () => timers.forEach(clearTimeout);
+  }, [hasVoices]);
+
   const resetPlaybackState = useCallback(() => {
+    clearSilenceTimer();
+    utteranceRef.current = null;
     activeIndexRef.current = null;
     statusRef.current = 'idle';
     rateChangedWhilePausedRef.current = false;
     setActiveParagraphIndex(null);
     setStatus('idle');
-  }, []);
+  }, [clearSilenceTimer]);
 
   const speakParagraph = useCallback(
     (index: number, token: number, targetRate: TtsRate) => {
@@ -252,7 +293,18 @@ export function useSpeechSynthesis(
       setActiveParagraphIndex(index);
       setStatus('playing');
 
+      utteranceRef.current = utterance;
+      clearSilenceTimer();
+      silenceTimerRef.current = setTimeout(() => {
+        if (generationRef.current === token && statusRef.current === 'playing') {
+          setSeemsSilent(true);
+        }
+      }, SILENCE_TIMEOUT_MS);
+
       utterance.onstart = () => {
+        if (generationRef.current === token) {
+          clearSilenceTimer();
+        }
         if (generationRef.current !== token || statusRef.current !== 'playing') {
           return;
         }
@@ -285,7 +337,7 @@ export function useSpeechSynthesis(
         resetPlaybackState();
       }
     },
-    [resetPlaybackState],
+    [clearSilenceTimer, resetPlaybackState],
   );
 
   const stop = useCallback(() => {
@@ -376,6 +428,18 @@ export function useSpeechSynthesis(
     const synth = getSpeechSynthesis();
     statusRef.current = 'paused';
     setStatus('paused');
+    clearSilenceTimer();
+    if (synth && pauseEndsSpeech()) {
+      // Po obnovení se začne znovu od začátku rozečteného odstavce.
+      generationRef.current += 1;
+      rateChangedWhilePausedRef.current = true;
+      try {
+        synth.cancel();
+      } catch {
+        // Ignore cancel errors in restricted environments.
+      }
+      return;
+    }
     if (synth && typeof synth.pause === 'function') {
       try {
         synth.pause();
@@ -383,7 +447,7 @@ export function useSpeechSynthesis(
         // Ignore pause errors on partial mocks.
       }
     }
-  }, []);
+  }, [clearSilenceTimer]);
 
   const togglePause = useCallback(() => {
     if (statusRef.current === 'playing') {
@@ -434,6 +498,9 @@ export function useSpeechSynthesis(
 
   useEffect(() => {
     return () => {
+      if (silenceTimerRef.current !== null) {
+        clearTimeout(silenceTimerRef.current);
+      }
       generationRef.current += 1;
       if (statusRef.current !== 'idle') {
         const synth = getSpeechSynthesis();
@@ -458,6 +525,7 @@ export function useSpeechSynthesis(
     canSpeak,
     selectedVoice,
     status,
+    seemsSilent,
     activeParagraphIndex,
     rate,
     play,

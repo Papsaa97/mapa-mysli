@@ -153,7 +153,7 @@ export interface MindMapReport {
 
 export interface TtsParagraph {
   id: string;
-  section: 'intro' | 'archetype' | 'axes' | 'contrasts' | 'strengths' | 'challenges' | 'outro';
+  section: 'intro' | 'archetype' | 'portrait' | 'axes' | 'contrasts' | 'strengths' | 'challenges' | 'outro';
   heading: string;
   text: string;
 }

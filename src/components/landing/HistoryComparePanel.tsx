@@ -3,7 +3,6 @@ import {
   AlertCircle,
   Eye,
   GitCompareArrows,
-  History,
   Trash2,
   Upload,
 } from 'lucide-react';
@@ -67,19 +66,15 @@ export function HistoryComparePanel({
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0 flex-1 space-y-1.5">
-          <div className="flex items-center gap-2 text-xs font-bold tracking-wider text-[var(--accent-primary)] uppercase">
-            <History className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>Vaše uložené výsledky</span>
-          </div>
           <h2
             id="history-panel-heading"
-            className="font-display text-2xl text-[var(--ink-primary)]"
+            className="font-display text-3xl text-[var(--ink-primary)] sm:text-4xl"
           >
-            Historie výsledků a porovnání v čase
+            Vaše uložené mapy
           </h2>
           <p className="text-sm leading-relaxed text-[var(--ink-secondary)]">
-            Dokončené profily se ukládají lokálně v tomto prohlížeči. Kdykoli
-            můžete načíst zálohu JSON nebo porovnat dva výsledky vedle sebe.
+            Zůstávají jen v tomto prohlížeči. Dvě z nich můžete porovnat a
+            vidět, jak se měníte.
           </p>
         </div>
 
@@ -97,7 +92,7 @@ export function HistoryComparePanel({
             className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 py-2.5 text-sm font-bold text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] peer-focus-visible:border-[var(--accent-primary)] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--accent-primary)]"
           >
             <Upload className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>Načíst zálohu JSON</span>
+            <span>Načíst zálohu</span>
           </label>
         </div>
       </div>
@@ -114,11 +109,9 @@ export function HistoryComparePanel({
       ) : null}
 
       {history.length === 0 ? (
-        <div className="mt-5 rounded-xl border border-dashed border-[var(--border-subtle)] bg-[var(--bg-subtle)]/50 px-5 py-6 text-sm leading-relaxed text-[var(--ink-secondary)]">
-          Zatím zde nemáte žádný uložený výsledek. Po dokončení rychlého nebo
-          hloubkového testu se váš profil zobrazí přímo tady, případně můžete
-          načíst dříve uloženou zálohu JSON.
-        </div>
+        <p className="mt-4 border-t border-[var(--border-subtle)] pt-4 text-sm leading-relaxed text-[var(--ink-secondary)]">
+          Zatím tu žádná není. Uloží se sama, jakmile dokončíte test.
+        </p>
       ) : (
         <>
           {history.length >= 2 ? (
@@ -183,11 +176,11 @@ export function HistoryComparePanel({
                       <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[var(--ink-secondary)] tabular-nums">
                         <span>{formatCzechDateTime(item.completedAtIso)}</span>
                         <span aria-hidden="true">·</span>
-                        <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-0.5 font-bold text-[var(--ink-primary)]">
+                        <span className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-0.5 font-bold text-[var(--ink-primary)]">
                           {modeLabel}
                         </span>
                         {item.isDemo ? (
-                          <span className="rounded-full bg-[var(--accent-warm-soft)] px-2.5 py-0.5 font-bold text-[var(--accent-warm)]">
+                          <span className="rounded-lg bg-[var(--accent-warm-soft)] px-2.5 py-0.5 font-bold text-[var(--accent-warm)]">
                             Ukázkový profil
                           </span>
                         ) : null}

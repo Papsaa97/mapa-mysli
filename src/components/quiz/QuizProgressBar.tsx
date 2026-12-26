@@ -69,11 +69,17 @@ export function QuizProgressBar({
         aria-valuemax={100}
         aria-valuenow={progressPercent}
         aria-valuetext={`Otázka ${displayNumber} z ${safeTotal}, ${progressPercent}\u00A0% dokončeno`}
-        className="h-2 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]"
+        className="relative h-6 w-full"
       >
-        <div
-          className="h-full rounded-full bg-[var(--accent-primary)] transition-[width] duration-300 ease-out"
+        <span className="absolute inset-x-0 top-1/2 -translate-y-1/2 border-t-[3px] border-dashed border-[var(--ink-secondary)]/40" />
+        <span
+          className="absolute top-1/2 left-0 h-1 -translate-y-1/2 bg-[var(--trail-red)] transition-[width] duration-300 ease-out"
           style={{ width: `${progressPercent}%` }}
+        />
+        <span
+          aria-hidden="true"
+          className="trail-mark absolute top-0 transition-[left] duration-300 ease-out"
+          style={{ left: `calc((100% - 1.5rem) * ${progressPercent / 100})` }}
         />
       </div>
     </div>

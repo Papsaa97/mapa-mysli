@@ -32,10 +32,10 @@ export function ResumeDraftBanner({
       <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0 flex-1 space-y-2">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-bold tracking-wider text-[var(--accent-warm)] uppercase">
+            <span className="text-xs font-bold text-[var(--accent-warm)]">
               Rozpracovaný test
             </span>
-            <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-0.5 text-xs font-bold text-[var(--ink-primary)]">
+            <span className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-0.5 text-xs font-bold text-[var(--ink-primary)]">
               {modeLabel}
             </span>
           </div>

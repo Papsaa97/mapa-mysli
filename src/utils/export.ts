@@ -1,4 +1,5 @@
 import { AXIS_MAP, QUESTIONS, getQuestionsForMode } from '../data/questions';
+import { PORTRAIT_DISCLAIMER, buildPortrait } from '../engine/portrait';
 import { buildMindMapReport } from '../engine/archetypes';
 import { isValidLikertValue } from '../engine/scoring';
 import {
@@ -407,7 +408,32 @@ export function exportReportToMarkdown(report: MindMapReport): string {
     lines.push('');
   });
 
-  // Section 7: Non-clinical Disclaimer
+  // Section 7: Personal portrait
+  const portrait = buildPortrait(report.scoring.profileVector);
+  const listRanked = (items: readonly { name: string; percent: number }[]) =>
+    items.map((item) => `${escapeMarkdownInline(item.name)} ${item.percent} %`).join(', ');
+  lines.push('## 7. Osobní portrét');
+  lines.push('');
+  lines.push(`*${escapeMarkdownInline(PORTRAIT_DISCLAIMER)}*`);
+  lines.push('');
+  lines.push(`**Temperament: ${escapeMarkdownInline(portrait.temperament.headline)}**`);
+  lines.push('');
+  lines.push(escapeMarkdownInline(portrait.temperament.text));
+  lines.push('');
+  lines.push(`- **Temperamenty:** ${listRanked(portrait.temperament.ranked)}`);
+  lines.push(`- **Styl myšlení:** ${listRanked(portrait.thinking)}`);
+  lines.push(`- **Co vás žene:** ${listRanked(portrait.drives)}`);
+  lines.push(`- **V konfliktu:** ${listRanked(portrait.conflict)}`);
+  lines.push(`- **Čtyřpísmenný typ:** ${portrait.fourLetter.code}`);
+  lines.push('');
+  for (const chapter of portrait.chapters) {
+    lines.push(`### ${escapeMarkdownInline(chapter.title)}`);
+    lines.push('');
+    lines.push(escapeMarkdownInline(chapter.text));
+    lines.push('');
+  }
+
+  // Section 8: Non-clinical Disclaimer
   lines.push('---');
   lines.push('');
   lines.push('## Poznámka k interpretaci');

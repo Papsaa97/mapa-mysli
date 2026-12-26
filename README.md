@@ -4,7 +4,7 @@
 
 ## O aplikaci
 
-Mapa Mysli propojuje psychometrický základ inspirovaný modelem HEXACO se dvěma osami způsobu uvažování a rozhodování do přehledného, čitelného a tisknutelného osobního reportu.
+Mapa Mysli převádí odpovědi na osm os (šest inspirovaných modelem HEXACO a dvě pro uvažování a rozhodování) do krajiny ve stylu turistické mapy, osobního portrétu a tisknutelného reportu.
 
 - **8 měřených bipolárních os:**
   1. **Poctivost a pokora** (Přímý a férový ↔ Strategický a ambiciózní)
@@ -21,6 +21,11 @@ Mapa Mysli propojuje psychometrický základ inspirovaný modelem HEXACO se dvě
   - **Ukázkový výsledek:** předvyplněná sada odpovědí procházející reálným výpočetním jádrem pro okamžité prozkoumání celého reportu.
 - **Psychometrické skórování:** 5bodová Likertova škála s vyváženým podílem přímých a reverzně skórovaných položek, normalizace na 0–100 % a zařazení do pásem **Nízké** (0–39 %), **Vyvážené** (40–60 %) a **Vysoké** (61–100 %).
 - **Výstupní report a nástroje:** syntetizovaný český archetyp (12+ archetypů), radarový graf a bipolární lišty, hloubkový rozbor všech os bez skrytých karuselů, detektor vnitřních kontrastů a synergií, silné stránky i výzvy s praktickými řešeními, vestavěný audio report přes Web Speech API (`cs-CZ`), čistý tisk do PDF (`@media print`) a export/import do Markdownu i JSONu.
+- **Krajina:** každý z 16 pólů má na mapě pevné místo (`src/engine/terrain.ts`), výšku určují odpovědi. Dvě mapy se proto dají porovnat pouhým okem.
+- **Osobní portrét:** temperament, styl myšlení, motivace, chování v konfliktu, čtyřpísmenný typ a slovní popis (`src/engine/portrait.ts`). Vše dopočítané z osmi os, bez dalších otázek. Není to psychologický posudek.
+- **Porovnání dvou lidí:** odkaz nese osm čísel a přezdívku za znakem `#`, takže se nic neposílá na server (`src/utils/share.ts`).
+- **Spolehlivost:** rozpětí přesnosti u každé osy, odhad stability archetypu a upozornění na odpovědi ze setrvačnosti (`src/engine/reliability.ts`).
+- **Offline a na ploše:** po první návštěvě funguje bez připojení, dá se přidat na plochu telefonu.
 - **100 % soukromí:** veškeré výpočty, ukládání rozpracovaného testu i historie výsledků běží lokálně v prohlížeči (`localStorage`), bez backendu, bez cookies třetích stran a s lokálně přibalenými českými fonty.
 
 > **Upozornění:** Mapa Mysli slouží pro osobní sebereflexi, inspiraci a porozumění vlastním sklonům v myšlení a rozhodování. Nenahrazuje odbornou psychologickou ani lékařskou diagnostiku či péči.

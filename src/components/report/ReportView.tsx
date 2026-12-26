@@ -1,29 +1,47 @@
+import { useMemo } from 'react';
 import { ArrowUp } from 'lucide-react';
+import { summarizeReliability } from '../../engine/reliability';
 import type { MindMapReport } from '../../types/mindMap';
+import type { SharedProfile } from '../../utils/share';
+import { FriendBanner } from '../pair/FriendBanner';
+import { SharePanel } from '../pair/SharePanel';
 import { ArchetypeHero } from './ArchetypeHero';
 import { AudioReportPlayer } from './AudioReportPlayer';
 import { AxisDeepDiveList } from './AxisDeepDiveList';
 import { ContrastsSection } from './ContrastsSection';
 import { ExportToolbar } from './ExportToolbar';
+import { PortraitSection } from './PortraitSection';
 import { PrioritiesChallenges } from './PrioritiesChallenges';
+import { ReliabilitySection } from './ReliabilitySection';
 import { VisualDashboard } from './VisualDashboard';
 
 export interface ReportViewProps {
   report: MindMapReport;
   onNewTest: () => void;
+  friend?: SharedProfile | null;
+  onOpenFriend?: () => void;
 }
 
 const REPORT_NAV_ITEMS = [
-  { href: '#sekce-archetyp', label: 'Archetyp' },
-  { href: '#sekce-prehled', label: 'Přehled os' },
-  { href: '#sekce-audio', label: 'Audio report' },
+  { href: '#sekce-archetyp', label: 'Mapa' },
+  { href: '#sekce-portret', label: 'Portrét' },
+  { href: '#sekce-prehled', label: 'Osy' },
   { href: '#sekce-kontrasty', label: 'Kontrasty' },
-  { href: '#sekce-priority', label: 'Priority a výzvy' },
-  { href: '#sekce-rozbor', label: 'Rozbor os' },
-  { href: '#sekce-export', label: 'Export' },
+  { href: '#sekce-priority', label: 'Silné stránky a výzvy' },
+  { href: '#sekce-rozbor', label: 'Rozbor' },
+  { href: '#sekce-audio', label: 'Poslech' },
+  { href: '#sekce-spolehlivost', label: 'Spolehlivost' },
+  { href: '#sekce-export', label: 'Uložení' },
 ] as const;
 
-export function ReportView({ report, onNewTest }: ReportViewProps) {
+export function ReportView({
+  report,
+  onNewTest,
+  friend = null,
+  onOpenFriend,
+}: ReportViewProps) {
+  const reliability = useMemo(() => summarizeReliability(report), [report]);
+
   const handleBackToTop = () => {
     if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
       try {
@@ -42,18 +60,24 @@ export function ReportView({ report, onNewTest }: ReportViewProps) {
     <article
       data-testid="report-view"
       aria-label="Výsledný profil osobnosti"
-      className="mx-auto w-full max-w-5xl space-y-10 px-4 py-8 sm:space-y-12 sm:px-6 sm:py-12"
+      className="mx-auto w-full max-w-5xl space-y-12 px-4 py-6 sm:space-y-16 sm:px-6 sm:py-10"
     >
+      {friend && onOpenFriend && !report.isDemo ? (
+        <FriendBanner friend={friend} onOpen={onOpenFriend} canCompare />
+      ) : null}
+
+      <ArchetypeHero key={report.id} report={report} reliability={reliability} />
+
       <nav
         aria-label="Navigace v reportu"
-        className="no-print z-20 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/95 p-2.5 backdrop-blur-sm md:sticky md:top-[69px]"
+        className="report-nav no-print sticky top-[61px] z-20 -mx-4 overflow-x-auto border-y border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 sm:top-[65px] sm:mx-0"
       >
-        <ul className="flex flex-wrap items-center gap-1.5">
+        <ul className="flex w-max items-center">
           {REPORT_NAV_ITEMS.map((item) => (
             <li key={item.href}>
               <a
                 href={item.href}
-                className="inline-flex min-h-9 items-center rounded-lg px-3 py-1.5 text-xs font-bold text-[var(--ink-secondary)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)] sm:text-sm"
+                className="inline-flex min-h-11 items-center px-2.5 text-sm font-bold whitespace-nowrap text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
               >
                 {item.label}
               </a>
@@ -62,13 +86,17 @@ export function ReportView({ report, onNewTest }: ReportViewProps) {
         </ul>
       </nav>
 
-      <ExportToolbar report={report} onNewTest={onNewTest} />
+      <PortraitSection report={report} />
 
-      <ArchetypeHero report={report} />
+      {report.isDemo ? null : (
+        <SharePanel
+          vector={report.scoring.profileVector}
+          mode={report.mode}
+          report={report}
+        />
+      )}
 
-      <VisualDashboard report={report} />
-
-      <AudioReportPlayer report={report} />
+      <VisualDashboard report={report} reliability={reliability} />
 
       <ContrastsSection contrasts={report.synthesis.contrasts} />
 
@@ -78,6 +106,12 @@ export function ReportView({ report, onNewTest }: ReportViewProps) {
       />
 
       <AxisDeepDiveList report={report} />
+
+      <AudioReportPlayer report={report} />
+
+      <ReliabilitySection reliability={reliability} mode={report.mode} />
+
+      <ExportToolbar report={report} onNewTest={onNewTest} />
 
       <div className="no-print flex justify-end pt-2">
         <button

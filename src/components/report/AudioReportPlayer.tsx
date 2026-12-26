@@ -92,6 +92,7 @@ export function AudioReportPlayer({ report }: AudioReportPlayerProps) {
     canSpeak,
     selectedVoice,
     status,
+    seemsSilent,
     activeParagraphIndex,
     rate,
     play,
@@ -106,6 +107,20 @@ export function AudioReportPlayer({ report }: AudioReportPlayerProps) {
   const feedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isMountedRef = useRef<boolean>(true);
   const copyRequestIdRef = useRef<number>(0);
+  const transcriptRef = useRef<HTMLDivElement | null>(null);
+
+  // Čtený odstavec drží v okně přepisu, aniž by hýbal celou stránkou.
+  useEffect(() => {
+    const box = transcriptRef.current;
+    const paragraph =
+      activeParagraphIndex === null
+        ? undefined
+        : box?.children.item(activeParagraphIndex);
+    if (box && paragraph instanceof HTMLElement) {
+      box.scrollTop = Math.max(0, paragraph.offsetTop - 12);
+    }
+  }, [activeParagraphIndex]);
+
   const activeReportIdRef = useRef<string>(report.id);
   activeReportIdRef.current = report.id;
 
@@ -151,7 +166,7 @@ export function AudioReportPlayer({ report }: AudioReportPlayerProps) {
     setCopyFeedback(
       copied
         ? {
-            message: 'Čistý text pro TTS byl zkopírován do schránky.',
+            message: 'Text byl zkopírován do schránky.',
             isError: false,
           }
         : {
@@ -171,13 +186,13 @@ export function AudioReportPlayer({ report }: AudioReportPlayerProps) {
 
   const fallbackMessage = useMemo(() => {
     if (!isSupported) {
-      return 'Váš prohlížeč nepodporuje vestavěné hlasové předčítání. Můžete však kdykoli použít tlačítko „Zkopírovat čistý text pro TTS“ a přehrát si report ve vlastní hlasové čtečce.';
+      return 'Váš prohlížeč nepodporuje vestavěné hlasové předčítání. Můžete však kdykoli použít tlačítko „Zkopírovat text“ a přehrát si report ve vlastní hlasové čtečce.';
     }
     if (!hasVoices) {
-      return 'V prohlížeči momentálně není dostupný žádný hlas pro předčítání. Použijte tlačítko „Zkopírovat čistý text pro TTS“ a vložte čistý mluvený text do vlastní čtečky.';
+      return 'V prohlížeči momentálně není dostupný žádný hlas pro předčítání. Použijte tlačítko „Zkopírovat text“ a vložte čistý mluvený text do vlastní čtečky.';
     }
     if (!hasCzechVoice) {
-      return 'V systému nebyl nalezen český hlas (cs-CZ), proto může být výslovnost omezená. Přehrávání můžete spustit i přesto, nebo použít tlačítko „Zkopírovat čistý text pro TTS“.';
+      return 'V systému nebyl nalezen český hlas (cs-CZ), proto může být výslovnost omezená. Přehrávání můžete spustit i přesto, nebo použít tlačítko „Zkopírovat text“.';
     }
     return null;
   }, [hasCzechVoice, hasVoices, isSupported]);
@@ -191,12 +206,9 @@ export function AudioReportPlayer({ report }: AudioReportPlayerProps) {
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 space-y-1">
-          <p className="text-xs font-bold tracking-wider text-[var(--accent-primary)] uppercase">
-            Audio režim (TTS)
-          </p>
           <h2
             id="audio-player-heading"
-            className="flex items-center gap-2 font-display text-2xl text-[var(--ink-primary)] sm:text-3xl"
+            className="flex items-center gap-2 font-display text-3xl text-[var(--ink-primary)] sm:text-4xl"
           >
             {canSpeak ? (
               <Volume2
@@ -212,8 +224,7 @@ export function AudioReportPlayer({ report }: AudioReportPlayerProps) {
             <span>Poslechnout si výsledek</span>
           </h2>
           <p className="text-sm leading-relaxed text-[var(--ink-secondary)]">
-            Přirozeně formulovaná mluvená verze celého reportu bez formátovacích
-            značek a symbolů.
+            Celý výsledek přečtený nahlas.
             {selectedVoice ? ` Aktivní hlas: ${selectedVoice.name}.` : ''}
           </p>
         </div>
@@ -229,7 +240,7 @@ export function AudioReportPlayer({ report }: AudioReportPlayerProps) {
           ) : (
             <Copy className="h-4 w-4 shrink-0" aria-hidden="true" />
           )}
-          <span>Zkopírovat čistý text pro TTS</span>
+          <span>Zkopírovat text</span>
         </button>
       </div>
 
@@ -252,14 +263,30 @@ export function AudioReportPlayer({ report }: AudioReportPlayerProps) {
         <div
           data-testid="tts-fallback-notice"
           role="status"
-          className="mt-4 flex items-start gap-2.5 rounded-xl border border-[var(--accent-warm)]/40 bg-[var(--accent-warm-soft)] p-3.5 text-xs leading-relaxed text-[var(--ink-primary)] sm:text-sm"
+          className="mt-4 flex items-start gap-2.5 border-l-4 border-[var(--trail-yellow)] pl-4 text-sm leading-relaxed text-[var(--ink-primary)] sm:text-sm"
         >
           <Info
-            className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-warm)]"
+            className="mt-0.5 h-4 w-4 shrink-0 text-[var(--ink-secondary)]"
             aria-hidden="true"
           />
           <p className="min-w-0 break-words">{fallbackMessage}</p>
         </div>
+      ) : null}
+
+      {status === 'playing' ? (
+        <p
+          data-testid="tts-silent-hint"
+          role="status"
+          className={`mt-4 text-sm leading-relaxed ${
+            seemsSilent
+              ? 'border-l-4 border-[var(--trail-yellow)] pl-4 text-[var(--ink-primary)]'
+              : 'text-[var(--ink-secondary)]'
+          }`}
+        >
+          {seemsSilent
+            ? 'Hlas se nerozběhl. Vypněte tichý režim telefonu, přidejte hlasitost médií a zkuste přehrávání zastavit a spustit znovu.'
+            : 'Neslyšíte nic? Zkontrolujte tichý režim telefonu a hlasitost.'}
+        </p>
       ) : null}
 
       {/* Transport & speed controls */}
@@ -332,12 +359,18 @@ export function AudioReportPlayer({ report }: AudioReportPlayerProps) {
 
       {/* Synchronized spoken transcript with live paragraph highlighting */}
       <div className="mt-5 space-y-2.5">
-        <p className="text-xs font-bold tracking-wider text-[var(--ink-secondary)] uppercase">
+        <p className="text-xs font-bold text-[var(--ink-secondary)]">
           Přepis mluveného textu ({ttsOutput.paragraphs.length}
           {'\u00A0'}odstavců)
         </p>
 
-        <div className="space-y-2.5">
+        <div
+          ref={transcriptRef}
+          tabIndex={0}
+          role="region"
+          aria-label="Přepis mluveného textu"
+          className="relative max-h-80 space-y-2.5 overflow-y-auto border-y border-[var(--border-subtle)] py-2.5"
+        >
           {ttsOutput.paragraphs.map((paragraph, index) => {
             const isSpeaking = activeParagraphIndex === index;
             return (
@@ -353,11 +386,11 @@ export function AudioReportPlayer({ report }: AudioReportPlayerProps) {
                 }`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="text-xs font-bold tracking-wider text-[var(--ink-primary)] uppercase break-words">
+                  <h3 className="text-xs font-bold text-[var(--ink-primary)] break-words">
                     {paragraph.heading}
                   </h3>
                   {isSpeaking ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[var(--accent-primary)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--accent-on-primary)]">
+                    <span className="inline-flex items-center gap-1 rounded-lg bg-[var(--accent-primary)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--accent-on-primary)]">
                       <Volume2
                         className="h-3 w-3 shrink-0"
                         aria-hidden="true"

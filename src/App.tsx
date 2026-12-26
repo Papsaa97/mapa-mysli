@@ -1,8 +1,9 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CompareView } from './components/compare/CompareView';
 import { LandingView } from './components/landing/LandingView';
 import { DisclaimerFooter } from './components/layout/DisclaimerFooter';
 import { Header } from './components/layout/Header';
+import { PairView } from './components/pair/PairView';
 import { QuizView } from './components/quiz/QuizView';
 import { ReportView } from './components/report/ReportView';
 import { getDemoAnswers } from './data/questions';
@@ -11,8 +12,15 @@ import { useQuizSession } from './hooks/useQuizSession';
 import { useResultHistory } from './hooks/useResultHistory';
 import { useTheme } from './hooks/useTheme';
 import type { MindMapReport, TestMode } from './types/mindMap';
+import {
+  hasSharedHash,
+  readSharedHash,
+  recallFriend,
+  rememberFriend,
+  type SharedProfile,
+} from './utils/share';
 
-type AppView = 'landing' | 'quiz' | 'report' | 'compare';
+type AppView = 'landing' | 'quiz' | 'report' | 'compare' | 'pair';
 
 function scrollToTop(): void {
   if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
@@ -28,9 +36,41 @@ function scrollToTop(): void {
   }
 }
 
+function readInitialFriend(): SharedProfile | null {
+  if (typeof window === 'undefined') {
+    return null;
+  }
+  return hasSharedHash(window.location.hash)
+    ? readSharedHash(window.location.hash)
+    : recallFriend();
+}
+
+function clearSharedHash(): void {
+  try {
+    if (hasSharedHash(window.location.hash)) {
+      window.history.replaceState(
+        null,
+        '',
+        window.location.pathname + window.location.search,
+      );
+    }
+  } catch {
+    // Adresa se nedá upravit například v náhledu, na funkci to nemá vliv.
+  }
+}
+
 export function App() {
   const { theme, toggleTheme } = useTheme();
-  const [view, setView] = useState<AppView>('landing');
+  const [friend, setFriend] = useState<SharedProfile | null>(readInitialFriend);
+  const [brokenLink, setBrokenLink] = useState(
+    () =>
+      typeof window !== 'undefined' &&
+      hasSharedHash(window.location.hash) &&
+      readInitialFriend() === null,
+  );
+  const [view, setView] = useState<AppView>(() =>
+    friend !== null && hasSharedHash(window.location.hash) ? 'pair' : 'landing',
+  );
   const [activeReport, setActiveReport] = useState<MindMapReport | null>(null);
   const [comparisonPair, setComparisonPair] = useState<
     [MindMapReport, MindMapReport] | null
@@ -65,6 +105,49 @@ export function App() {
     onComplete: handleQuizComplete,
     keyboardEnabled: view === 'quiz',
   });
+
+  useEffect(() => {
+    rememberFriend(friend);
+  }, [friend]);
+
+  // Odkaz od kamaráda otevřený v už běžící aplikaci.
+  useEffect(() => {
+    const handleHashChange = () => {
+      if (!hasSharedHash(window.location.hash)) {
+        return;
+      }
+      const incoming = readSharedHash(window.location.hash);
+      setBrokenLink(incoming === null);
+      setFriend(incoming);
+      quiz.exitQuiz();
+      setView(incoming === null ? 'landing' : 'pair');
+      scrollToTop();
+    };
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, [quiz]);
+
+  /** Vlastní krajina pro porovnání: právě otevřený, jinak nejnovější výsledek. */
+  const ownProfile = useMemo(() => {
+    if (activeReport !== null && !activeReport.isDemo) {
+      return {
+        vector: activeReport.scoring.profileVector,
+        mode: activeReport.mode,
+      };
+    }
+    const latest = history.find((record) => !record.isDemo);
+    return latest ? { vector: latest.profileVector, mode: latest.mode } : null;
+  }, [activeReport, history]);
+
+  const handleOpenFriend = useCallback(() => {
+    setView('pair');
+    scrollToTop();
+  }, []);
+
+  const handleDismissFriend = useCallback(() => {
+    setFriend(null);
+    clearSharedHash();
+  }, []);
 
   const handleNavigateHome = useCallback(() => {
     quiz.exitQuiz();
@@ -152,7 +235,12 @@ export function App() {
 
     if (view === 'report' && activeReport !== null) {
       return (
-        <ReportView report={activeReport} onNewTest={handleNavigateHome} />
+        <ReportView
+          report={activeReport}
+          onNewTest={handleNavigateHome}
+          friend={friend}
+          onOpenFriend={handleOpenFriend}
+        />
       );
     }
 
@@ -167,6 +255,17 @@ export function App() {
       );
     }
 
+    if (view === 'pair' && friend !== null) {
+      return (
+        <PairView
+          friend={friend}
+          own={ownProfile}
+          onBack={handleNavigateHome}
+          onStartQuiz={handleStartQuiz}
+        />
+      );
+    }
+
     return (
       <LandingView
         draft={quiz.draft}
@@ -174,6 +273,10 @@ export function App() {
         selectedHistoryIds={selectedIds}
         canCompareHistory={canCompare}
         importError={importError}
+        friend={friend}
+        brokenLink={brokenLink}
+        onOpenFriend={handleOpenFriend}
+        onDismissFriend={handleDismissFriend}
         onStartQuiz={handleStartQuiz}
         onShowDemo={handleShowDemo}
         onResumeDraft={handleResumeDraft}

@@ -1,14 +1,16 @@
 import { useMemo } from 'react';
 import { AXES } from '../../data/questions';
+import type { ReliabilitySummary } from '../../engine/reliability';
 import type { AxisId, AxisScoreResult, MindMapReport } from '../../types/mindMap';
 import { BipolarAxisBar } from './BipolarAxisBar';
 import { RadarChart } from './RadarChart';
 
 export interface VisualDashboardProps {
   report: MindMapReport;
+  reliability: ReliabilitySummary;
 }
 
-export function VisualDashboard({ report }: VisualDashboardProps) {
+export function VisualDashboard({ report, reliability }: VisualDashboardProps) {
   const resultsById = useMemo(() => {
     const map = new Map<AxisId, AxisScoreResult>();
     for (const axisResult of report.scoring.axes) {
@@ -24,50 +26,43 @@ export function VisualDashboard({ report }: VisualDashboardProps) {
       className="scroll-mt-24 space-y-6 sm:scroll-mt-36"
     >
       <div className="max-w-3xl space-y-1.5">
-        <p className="text-xs font-bold tracking-wider text-[var(--accent-primary)] uppercase">
-          Vizuální přehled
-        </p>
         <h2
           id="visual-dashboard-heading"
-          className="font-display text-2xl text-[var(--ink-primary)] sm:text-3xl"
+          className="font-display text-3xl text-[var(--ink-primary)] sm:text-4xl"
         >
-          Rozložení všech osmi bipolárních os
+          Kde na osách stojíte
         </h2>
         <p className="text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-base">
-          Radarový graf zachycuje celkový tvar vašeho profilu, zatímco bipolární
-          lišty ukazují přesný poměr mezi oběma rovnocennými póly každé osy.
+          Čím dál od středu, tím vyhraněnější máte povahu. Tenká úsečka pod pruhem
+          ukazuje rozpětí, ve kterém vaše skutečná poloha nejspíš leží.
         </p>
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-        <div className="min-w-0 lg:col-span-6">
-          <RadarChart
-            profileVector={report.scoring.profileVector}
-            axesResults={report.scoring.axes}
-          />
-        </div>
-
-        <div className="min-w-0 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-6 lg:col-span-6">
-          <div className="mb-4">
-            <h3 className="font-display text-xl text-[var(--ink-primary)]">
-              Bipolární škály s přesnými procenty
-            </h3>
-            <p className="text-xs text-[var(--ink-secondary)]">
-              Součet obou pólů na každé ose vždy odpovídá 100{'\u00A0'}%.
-            </p>
-          </div>
-
-          <div className="space-y-3">
+        <div className="min-w-0 lg:col-span-7">
+          <h3 className="sr-only">Osm os s procenty</h3>
+          <div className="divide-y divide-[var(--border-subtle)]">
             {AXES.map((axis) => {
               const result = resultsById.get(axis.id);
               if (!result) {
                 return null;
               }
               return (
-                <BipolarAxisBar key={axis.id} axis={axis} result={result} />
+                <BipolarAxisBar
+                  key={axis.id}
+                  axis={axis}
+                  result={result}
+                  margin={reliability.axes[axis.id].margin}
+                />
               );
             })}
           </div>
+        </div>
+        <div className="min-w-0 lg:col-span-5">
+          <RadarChart
+            profileVector={report.scoring.profileVector}
+            axesResults={report.scoring.axes}
+          />
         </div>
       </div>
     </section>

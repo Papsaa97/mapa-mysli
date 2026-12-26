@@ -122,7 +122,7 @@ export function CompareView({
       {/* Archetype shift summary card */}
       <div className="print-avoid-break rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-8">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-soft)] px-3 py-1 text-xs font-bold text-[var(--accent-primary)]">
+          <span className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-soft)] px-3 py-1 text-xs font-bold text-[var(--accent-primary)]">
             <GitCompareArrows
               className="h-3.5 w-3.5 shrink-0"
               aria-hidden="true"
@@ -131,7 +131,7 @@ export function CompareView({
           </span>
 
           <span
-            className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-bold ${
+            className={`inline-flex items-center rounded-lg px-3 py-1 text-xs font-bold ${
               comparison.archetypeChanged
                 ? 'bg-[var(--accent-warm-soft)] text-[var(--accent-warm)]'
                 : 'border border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--ink-primary)]'
@@ -152,9 +152,6 @@ export function CompareView({
 
         <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
           <div className="min-w-0 rounded-xl border border-[var(--accent-warm)]/40 bg-[var(--bg-canvas)]/75 p-4">
-            <p className="text-xs font-bold tracking-wider text-[var(--accent-warm)] uppercase">
-              Výchozí výsledek
-            </p>
             <h2 className="mt-1 font-display text-xl text-[var(--ink-primary)] break-words">
               {comparison.baselineArchetypeName}
             </h2>
@@ -174,9 +171,6 @@ export function CompareView({
           </div>
 
           <div className="min-w-0 rounded-xl border border-[var(--accent-primary)]/45 bg-[var(--bg-canvas)]/75 p-4">
-            <p className="text-xs font-bold tracking-wider text-[var(--accent-primary)] uppercase">
-              Aktuální výsledek
-            </p>
             <h2 className="mt-1 font-display text-xl text-[var(--ink-primary)] break-words">
               {comparison.currentArchetypeName}
             </h2>
@@ -198,7 +192,7 @@ export function CompareView({
 
         {/* Largest shifts summary */}
         <div className="mt-5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/65 p-4">
-          <p className="text-xs font-bold tracking-wider text-[var(--ink-secondary)] uppercase">
+          <p className="text-xs font-bold text-[var(--ink-secondary)]">
             Nejvýraznější posuny mezi měřeními
           </p>
 
@@ -253,9 +247,6 @@ export function CompareView({
       {/* Responsive 8-axis delta list (390px-safe, no wide HTML table) */}
       <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-7">
         <div className="space-y-1">
-          <p className="text-xs font-bold tracking-wider text-[var(--accent-primary)] uppercase">
-            Přehled změn po osách
-          </p>
           <h2 className="font-display text-2xl text-[var(--ink-primary)]">
             Rozdíly na všech osmi osách
           </h2>
@@ -268,7 +259,7 @@ export function CompareView({
         {/* Column headers visible on sm+ */}
         <div
           aria-hidden="true"
-          className="mt-5 hidden border-b border-[var(--border-subtle)] pb-2.5 text-xs font-bold tracking-wider text-[var(--ink-secondary)] uppercase sm:grid sm:grid-cols-[minmax(0,1.7fr)_repeat(3,minmax(0,0.75fr))] sm:gap-3"
+          className="mt-5 hidden border-b border-[var(--border-subtle)] pb-2.5 text-xs font-bold text-[var(--ink-secondary)] sm:grid sm:grid-cols-[minmax(0,1.7fr)_repeat(3,minmax(0,0.75fr))] sm:gap-3"
         >
           <span>Osa</span>
           <span className="text-right">Výchozí</span>
@@ -301,7 +292,7 @@ export function CompareView({
 
                   {/* Mobile inline delta pill */}
                   <span
-                    className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold whitespace-nowrap tabular-nums sm:hidden ${
+                    className={`inline-flex shrink-0 items-center gap-1 rounded-lg px-2.5 py-0.5 text-xs font-bold whitespace-nowrap tabular-nums sm:hidden ${
                       isPositive
                         ? 'bg-[var(--accent-soft)] text-[var(--accent-primary)]'
                         : isNegative
@@ -352,7 +343,7 @@ export function CompareView({
 
                 <div className="hidden justify-end sm:flex">
                   <span
-                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold whitespace-nowrap tabular-nums ${
+                    className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-0.5 text-xs font-bold whitespace-nowrap tabular-nums ${
                       isPositive
                         ? 'bg-[var(--accent-soft)] text-[var(--accent-primary)]'
                         : isNegative

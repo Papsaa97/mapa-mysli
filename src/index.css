@@ -9,47 +9,72 @@
 }
 
 @theme {
-  --font-display: "DM Serif Display", Georgia, "Times New Roman", serif;
-  --font-sans: "Lato", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Barlow Condensed", "Arial Narrow", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Barlow", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --radius-lg: 0.25rem;
+  --radius-xl: 0.3rem;
+  --radius-2xl: 0.4rem;
 }
 
 @layer base {
   :root {
-    --bg-canvas: #FAF8F5;
+    --bg-canvas: #EFF4E8;
     --bg-surface: #FFFFFF;
-    --bg-subtle: #F3EFEA;
-    --border-subtle: #E5DFD6;
-    --ink-primary: #161E24;
-    --ink-secondary: #4B5560;
-    --accent-primary: #1B5E57;
-    --accent-primary-hover: #144842;
-    --accent-soft: #E9F3F1;
+    --bg-subtle: #E3EBD9;
+    --border-subtle: #C9D5BD;
+    --ink-primary: #18261D;
+    --ink-secondary: #4A5A4E;
+    --accent-primary: #1D6038;
+    --accent-primary-hover: #144829;
+    --accent-soft: #DCEED9;
     --accent-on-primary: #FFFFFF;
-    --accent-warm: #9E441E;
-    --accent-warm-soft: #FBF0EB;
+    --accent-warm: #B3161C;
+    --accent-warm-soft: #FCEBE9;
     --danger: #B42318;
     --danger-soft: #FEF3F2;
     --danger-border: #FECDCA;
+    --band-low: #1B5796;
+    --band-low-soft: #DEEBF7;
+    --board: #FFF8DC;
+    --board-edge: #2A2A22;
+    --board-ink: #1B1B16;
+    --trail-red: #D4141C;
+    --trail-blue: #1F63B5;
+    --trail-green: #1C8643;
+    --trail-yellow: #F4C300;
+    --map-halo: #FBFCF2;
+    --map-ink: #17231B;
     color-scheme: light;
   }
 
   :root.dark,
   .dark {
-    --bg-canvas: #0F1419;
-    --bg-surface: #171F26;
-    --bg-subtle: #1F2A33;
-    --border-subtle: #2B3742;
-    --ink-primary: #F1F5F8;
-    --ink-secondary: #A4B2BE;
-    --accent-primary: #3EB8A7;
-    --accent-primary-hover: #52C9B8;
-    --accent-soft: #142C2B;
-    --accent-on-primary: #0B1517;
-    --accent-warm: #E39468;
-    --accent-warm-soft: #2B1F19;
+    --bg-canvas: #111A15;
+    --bg-surface: #19241D;
+    --bg-subtle: #223028;
+    --border-subtle: #35463A;
+    --ink-primary: #EEF4EB;
+    --ink-secondary: #AABBAE;
+    --accent-primary: #84CF9A;
+    --accent-primary-hover: #9CDDAF;
+    --accent-soft: #1D3626;
+    --accent-on-primary: #0C1A11;
+    --accent-warm: #FF8A80;
+    --accent-warm-soft: #38201E;
     --danger: #F97066;
     --danger-soft: #2D1819;
     --danger-border: #5E282A;
+    --band-low: #9CC7F5;
+    --band-low-soft: #1B2F44;
+    --board: #F1E6BE;
+    --board-edge: #0B100D;
+    --board-ink: #1B1B16;
+    --trail-red: #FF5148;
+    --trail-blue: #5C9DEB;
+    --trail-green: #43B56D;
+    --trail-yellow: #F4C300;
+    --map-halo: #17221B;
+    --map-ink: #F2F7EF;
     color-scheme: dark;
   }
 
@@ -74,6 +99,163 @@
   :focus-visible {
     outline: 2px solid var(--accent-primary);
     outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Turistická značka: barevný pruh mezi dvěma bílými. */
+  .trail-mark {
+    display: inline-block;
+    flex: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    border: 1px solid rgb(0 0 0 / 0.22);
+    background: linear-gradient(
+      #fff 0 33.3%,
+      var(--mark, var(--trail-red)) 33.3% 66.6%,
+      #fff 66.6%
+    );
+  }
+
+  /* Tabulka rozcestníku se špičkou ve směru cesty. */
+  .signboard {
+    position: relative;
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 0.85rem;
+    min-height: 4.5rem;
+    padding: 0.75rem 2.4rem 0.75rem 0.9rem;
+    color: var(--board-ink);
+    text-align: left;
+    background: var(--board-edge);
+    clip-path: polygon(0 0, calc(100% - 1.5rem) 0, 100% 50%, calc(100% - 1.5rem) 100%, 0 100%);
+    transition: transform 160ms ease-out;
+  }
+
+  .signboard::before {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    background: var(--board);
+    clip-path: polygon(0 0, calc(100% - 1.42rem) 0, calc(100% - 1px) 50%, calc(100% - 1.42rem) 100%, 0 100%);
+  }
+
+  .signboard > * {
+    position: relative;
+  }
+
+  .signboard:hover {
+    transform: translateX(4px);
+  }
+
+  .signboard:focus-visible {
+    outline: none;
+  }
+
+  .signboard:focus-visible::before {
+    background: #ffe27a;
+  }
+
+  .map-sheet {
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-subtle);
+  }
+
+  .map-peak {
+    position: absolute;
+    display: flex;
+    min-width: 2.75rem;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 0.25rem 0.35rem;
+    color: var(--map-ink);
+    font-family: var(--font-display);
+    font-weight: 600;
+    line-height: 1.02;
+    text-align: center;
+    text-shadow:
+      0 0 2px var(--map-halo),
+      1px 0 2px var(--map-halo),
+      -1px 0 2px var(--map-halo),
+      0 1px 2px var(--map-halo),
+      0 -1px 2px var(--map-halo),
+      0 0 5px var(--map-halo);
+  }
+
+  .map-peak-mark {
+    width: 0;
+    height: 0;
+    margin-bottom: 1px;
+    border-right: 5px solid transparent;
+    border-bottom: 9px solid currentColor;
+    border-left: 5px solid transparent;
+    filter: drop-shadow(0 0 1.5px var(--map-halo));
+  }
+
+  .map-peak-left .map-peak-mark {
+    align-self: flex-start;
+    margin-left: calc(28% - 7px);
+  }
+
+  .map-peak-right .map-peak-mark {
+    align-self: flex-end;
+    margin-right: calc(28% - 7px);
+  }
+
+  .map-peak-name {
+    font-size: 1.1rem;
+  }
+
+  .map-peak-height {
+    font-size: 0.95rem;
+  }
+
+  .map-peak[aria-pressed="true"] .map-peak-name {
+    padding: 0 0.3rem;
+    background: var(--map-ink);
+    color: var(--map-halo);
+    text-shadow: none;
+  }
+
+  .map-peak-compact .map-peak-name {
+    font-size: 0.82rem;
+  }
+
+  .map-peak-compact .map-peak-height {
+    display: none;
+  }
+}
+
+@layer components {
+  .pair-dot {
+    position: absolute;
+    top: 50%;
+    width: 1.15rem;
+    height: 1.15rem;
+    border: 3px solid var(--bg-canvas);
+    border-radius: 999px;
+    background: var(--trail-red);
+    transform: translate(-50%, -50%);
+  }
+
+  .pair-dot-friend {
+    background: var(--trail-blue);
+    border-radius: 0.2rem;
+  }
+
+  .pair-dot-inline {
+    position: static;
+    flex: none;
+    transform: none;
+  }
+
+  .report-nav {
+    scrollbar-width: none;
+  }
+
+  .report-nav::-webkit-scrollbar {
+    display: none;
   }
 }
 
@@ -145,17 +327,19 @@
     --border-subtle: #D1D5DB !important;
     --ink-primary: #111827 !important;
     --ink-secondary: #374151 !important;
-    --accent-primary: #1B5E57 !important;
-    --accent-primary-hover: #144842 !important;
-    --accent-soft: #E9F3F1 !important;
+    --accent-primary: #1D6038 !important;
+    --accent-primary-hover: #144829 !important;
+    --accent-soft: #DCEED9 !important;
     --accent-on-primary: #FFFFFF !important;
-    --accent-warm: #9E441E !important;
-    --accent-warm-soft: #FBF0EB !important;
+    --accent-warm: #B3161C !important;
+    --accent-warm-soft: #FCEBE9 !important;
     --danger: #B42318 !important;
     --danger-soft: #FEF3F2 !important;
     --danger-border: #FECDCA !important;
     background-color: #FFFFFF !important;
     color: #111827 !important;
+    --map-halo: #FBFCF2 !important;
+    --map-ink: #17231B !important;
     color-scheme: light !important;
     overflow: visible !important;
   }
@@ -171,6 +355,11 @@
 
   .no-print {
     display: none !important;
+  }
+
+  .print-map {
+    max-width: 105mm;
+    break-inside: avoid;
   }
 
   .print-avoid-break {
